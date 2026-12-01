@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\CurationEvent;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class MarketplaceController extends Controller
+{
+    public function index(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $query = Product::query()->orderBy('id');
+
+        if ($user?->role === 'creator') {
+            $query->where('creator_id', $user->id);
+        } elseif ($user?->role !== 'admin') {
+            $query->where('status', 'Disetujui')->where('published', true);
+        }
+
+        $products = $query->get();
+        $history = [];
+        if (in_array($user?->role, ['admin', 'creator'], true)) {
+            $history = CurationEvent::with('product')
+                ->whereIn('product_id', $products->pluck('id'))
+                ->latest('id')
+                ->get()
+                ->map(fn (CurationEvent $event): array => $event->forMarketplace())
+                ->all();
+        }
+
+        return response()->json([
+            'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role] : null,
+            'products' => $products->map(fn (Product $product): array => $product->forMarketplace())->all(),
+            'history' => $history,
+            'sales' => $user?->role === 'creator'
+                && $user->email === 'creator@edukitbanua.id'
+                ? json_decode(file_get_contents(database_path('seeders/edukit-fixtures.json')), true, flags: JSON_THROW_ON_ERROR)['sales']
+                : [],
+            'creatorCount' => $user?->role === 'admin' ? User::query()->where('role', 'creator')->count() : 0,
+            'state' => $user?->state ?? [],
+        ]);
+    }
+}

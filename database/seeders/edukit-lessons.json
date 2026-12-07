@@ -1,0 +1,150 @@
+[
+  {
+    "title": "LKPD Interaktif Sistem Pencernaan",
+    "sections": [
+      {"title": "Konsep inti", "body": "Makanan dipecah secara mekanik dan kimiawi agar zat gizinya dapat diserap. Urutannya dimulai dari mulut, kerongkongan, lambung, usus halus, usus besar, lalu anus. Usus halus adalah lokasi utama penyerapan nutrisi."},
+      {"title": "Aktivitas kelas", "body": "Gambarlah jalur makanan dan beri label setiap organ. Dalam kelompok, jelaskan perbedaan fungsi lambung dan usus halus serta peran enzim pencernaan."},
+      {"title": "Refleksi", "body": "Mengapa makanan perlu dikunyah dengan baik? Sebutkan dua kebiasaan yang membantu menjaga kesehatan sistem pencernaan."}
+    ]
+  },
+  {
+    "title": "Slide Presentasi Ekosistem",
+    "sections": [
+      {"title": "Konsep inti", "body": "Ekosistem terdiri atas komponen biotik seperti tumbuhan, hewan, dan pengurai, serta komponen abiotik seperti air, cahaya, dan tanah. Interaksi keduanya membentuk keseimbangan lingkungan."},
+      {"title": "Aktivitas kelas", "body": "Amati halaman sekolah. Catat tiga komponen biotik dan tiga abiotik, lalu buat satu contoh rantai makanan yang mungkin terjadi di sana."},
+      {"title": "Refleksi", "body": "Apa yang dapat terjadi jika salah satu konsumen dalam rantai makanan berkurang drastis? Jelaskan alasanmu."}
+    ]
+  },
+  {
+    "title": "Kuis Matematika Kelas VII",
+    "sections": [
+      {"title": "Konsep inti", "body": "Bentuk aljabar menggunakan huruf sebagai variabel untuk mewakili bilangan. Suku sejenis memiliki variabel dan pangkat yang sama, sehingga koefisiennya dapat dijumlahkan atau dikurangkan."},
+      {"title": "Latihan", "body": "Sederhanakan 3x + 5x - 2 dan 4a + 2b - a. Tuliskan langkah pengelompokan suku sejenis sebelum menghitung hasil akhir."},
+      {"title": "Pembahasan", "body": "3x + 5x - 2 = 8x - 2. Pada soal kedua, 4a - a = 3a sehingga hasilnya 3a + 2b."}
+    ]
+  },
+  {
+    "title": "Poster Edukasi Perubahan Iklim",
+    "sections": [
+      {"title": "Konsep inti", "body": "Perubahan iklim adalah perubahan pola iklim jangka panjang. Peningkatan gas rumah kaca akibat pembakaran bahan bakar fosil dan perubahan penggunaan lahan mendorong kenaikan suhu rata-rata bumi."},
+      {"title": "Dampak dan tindakan", "body": "Dampaknya mencakup cuaca ekstrem, naiknya permukaan laut, dan gangguan ekosistem. Sekolah dapat menghemat energi, mengurangi sampah, dan merawat ruang hijau sebagai langkah awal."},
+      {"title": "Diskusi", "body": "Pilih satu kegiatan di sekolah yang menghasilkan emisi. Rancang perubahan sederhana, lalu jelaskan bagaimana keberhasilannya dapat diukur."}
+    ]
+  },
+  {
+    "title": "LKPD Struktur Jaringan Tumbuhan",
+    "sections": [
+      {"title": "Konsep inti", "body": "Jaringan meristem aktif membelah, sedangkan jaringan dewasa menjalankan fungsi khusus. Xilem mengangkut air dan mineral dari akar; floem menyalurkan hasil fotosintesis ke bagian tumbuhan lain."},
+      {"title": "Pengamatan", "body": "Amati irisan batang atau gambar preparat. Tandai lokasi epidermis, xilem, dan floem. Catat perbedaan bentuk serta fungsi yang dapat disimpulkan."},
+      {"title": "Refleksi", "body": "Mengapa tumbuhan membutuhkan dua jaringan pengangkut yang berbeda?"}
+    ]
+  },
+  {
+    "title": "Slide Eksperimen Fotosintesis",
+    "sections": [
+      {"title": "Konsep inti", "body": "Fotosintesis menggunakan energi cahaya untuk mengubah air dan karbon dioksida menjadi glukosa; oksigen dilepaskan sebagai hasil samping. Klorofil membantu menyerap energi cahaya."},
+      {"title": "Rancangan percobaan", "body": "Bandingkan tanaman yang mendapat cahaya cukup dan cahaya terbatas. Tetapkan jenis tanaman, jumlah air, serta lama pengamatan yang sama agar perbandingan lebih adil."},
+      {"title": "Kesimpulan", "body": "Catat perubahan yang diamati dan jelaskan apakah data mendukung dugaan tentang peran cahaya. Hindari menyimpulkan lebih jauh daripada bukti yang tersedia."}
+    ]
+  },
+  {
+    "title": "Modul Pecahan dalam Kehidupan Sehari-hari",
+    "subject": "Matematika", "level": "SMP", "topic": "Pecahan", "type": "LKPD Interaktif", "palette": "gold", "access": "Gratis",
+    "description": "Latihan memahami pecahan melalui resep, pembagian porsi, dan perbandingan sederhana.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Pecahan a/b menunjukkan a bagian dari b bagian sama besar, dengan b tidak sama dengan nol. Pecahan senilai memiliki nilai sama walaupun pembilang dan penyebutnya berbeda."},
+      {"title": "Aktivitas", "body": "Sebuah resep memakai 3/4 gelas tepung. Jika membuat dua kali resep, berapa gelas tepung yang diperlukan? Gambarkan dua kelompok 3/4 sebelum menghitung."},
+      {"title": "Pembahasan", "body": "Dua kali 3/4 sama dengan 6/4 atau 1 1/2 gelas. Bandingkan hasil gambar dengan perhitungan."}
+    ]
+  },
+  {
+    "title": "Infografik Siklus Air",
+    "subject": "IPA", "level": "SMP", "topic": "Siklus Air", "type": "Poster Edukasi", "palette": "blue", "access": "Gratis",
+    "description": "Visual proses penguapan, kondensasi, presipitasi, dan infiltrasi.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Panas matahari menguapkan air dari permukaan bumi. Uap air berkondensasi menjadi awan, lalu turun sebagai hujan. Sebagian air meresap ke tanah dan sebagian mengalir kembali ke sungai atau laut."},
+      {"title": "Aktivitas", "body": "Buat diagram empat tahap siklus air dan beri panah sesuai arah perpindahan air. Tambahkan contoh peristiwa yang kamu lihat di lingkungan sekitar."},
+      {"title": "Refleksi", "body": "Bagaimana berkurangnya daerah resapan dapat memengaruhi aliran air setelah hujan deras?"}
+    ]
+  },
+  {
+    "title": "Kuis Literasi Teks Eksplanasi",
+    "subject": "Bahasa Indonesia", "level": "SMP", "topic": "Teks Eksplanasi", "type": "Kuis", "palette": "sage", "access": "Gratis",
+    "description": "Soal formatif untuk mengenali struktur dan hubungan sebab-akibat dalam teks eksplanasi.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Teks eksplanasi menjelaskan bagaimana atau mengapa suatu fenomena terjadi. Struktur umumnya terdiri atas pernyataan umum, deretan penjelas, dan interpretasi atau penutup."},
+      {"title": "Latihan", "body": "Baca paragraf tentang terjadinya hujan. Tandai kalimat yang menjelaskan penyebab dan akibat, lalu susun ulang menjadi urutan proses yang logis."},
+      {"title": "Refleksi", "body": "Apa perbedaan kalimat fakta dan opini dalam penjelasan suatu fenomena?"}
+    ]
+  },
+  {
+    "title": "Slide Energi Terbarukan",
+    "subject": "IPA", "level": "SMA", "topic": "Energi Terbarukan", "type": "Slide Presentasi", "palette": "forest", "access": "Gratis",
+    "description": "Perbandingan sumber energi surya, angin, air, dan biomassa untuk diskusi kelas.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Energi terbarukan berasal dari sumber yang pulih secara alami dalam skala waktu manusia, seperti matahari, angin, air, dan biomassa. Setiap sumber mempunyai kelebihan serta keterbatasan lokasi dan teknologi."},
+      {"title": "Aktivitas", "body": "Bandingkan dua sumber energi untuk daerah tempat tinggalmu. Pertimbangkan ketersediaan sumber, biaya awal, dan dampak lingkungan."},
+      {"title": "Refleksi", "body": "Mengapa satu jenis energi terbarukan tidak selalu cocok untuk semua wilayah?"}
+    ]
+  },
+  {
+    "title": "LKPD Persamaan Linear Satu Variabel",
+    "subject": "Matematika", "level": "SMP", "topic": "Persamaan Linear", "type": "LKPD Interaktif", "palette": "clay", "access": "Gratis",
+    "description": "Lembar kerja model timbangan untuk memahami persamaan linear satu variabel.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Persamaan linear satu variabel memiliki satu variabel berpangkat satu. Kedua ruas persamaan harus tetap seimbang: operasi yang dilakukan pada satu ruas juga dilakukan pada ruas lainnya."},
+      {"title": "Latihan", "body": "Selesaikan 2x + 5 = 17. Kurangi kedua ruas dengan 5, kemudian bagi kedua ruas dengan 2."},
+      {"title": "Pembahasan", "body": "2x = 12 sehingga x = 6. Periksa dengan substitusi: 2(6) + 5 = 17."}
+    ]
+  },
+  {
+    "title": "Poster Keamanan Digital untuk Pelajar",
+    "subject": "Informatika", "level": "SMP", "topic": "Keamanan Digital", "type": "Poster Edukasi", "palette": "mint", "access": "Gratis",
+    "description": "Ringkasan kebiasaan aman menjaga akun, data pribadi, dan komunikasi digital.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Data pribadi seperti kata sandi dan alamat rumah perlu dijaga. Kata sandi yang panjang dan unik membantu melindungi akun; verifikasi dua langkah memberi lapisan perlindungan tambahan."},
+      {"title": "Aktivitas", "body": "Tinjau contoh pesan yang meminta kode masuk akun. Diskusikan tanda bahaya dan langkah yang tepat sebelum mengeklik tautan."},
+      {"title": "Refleksi", "body": "Apa yang sebaiknya dilakukan jika tanpa sengaja membagikan kata sandi kepada orang lain?"}
+    ]
+  },
+  {
+    "title": "Kuis Pancasila dan Kehidupan Sekolah",
+    "subject": "Pendidikan Pancasila", "level": "SMA", "topic": "Nilai Pancasila", "type": "Kuis", "palette": "gold", "access": "Gratis",
+    "description": "Studi kasus penerapan nilai Pancasila dalam kegiatan sekolah sehari-hari.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Nilai Pancasila dapat diwujudkan melalui penghormatan terhadap perbedaan, musyawarah, gotong royong, dan perlakuan adil kepada sesama."},
+      {"title": "Studi kasus", "body": "Kelompok kelas berbeda pendapat tentang kegiatan sosial. Tuliskan cara mengambil keputusan yang memberi ruang pada semua suara dan tetap mengutamakan kepentingan bersama."},
+      {"title": "Refleksi", "body": "Sebutkan satu tindakan kecil di sekolah yang menunjukkan semangat gotong royong."}
+    ]
+  },
+  {
+    "title": "Modul Dasar Desain Produk Digital",
+    "subject": "Informatika", "level": "SMK", "topic": "Desain Produk", "type": "Slide Presentasi", "palette": "blue", "access": "Gratis",
+    "description": "Pengenalan riset kebutuhan, sketsa antarmuka, dan uji coba sederhana.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Desain produk digital dimulai dari memahami kebutuhan pengguna. Sketsa membantu menguji gagasan sebelum tampilan akhir dibuat, dan umpan balik pengguna membantu menemukan masalah yang terlewat."},
+      {"title": "Proyek mini", "body": "Wawancarai dua teman tentang kesulitan mencari bahan belajar. Buat sketsa satu layar aplikasi, lalu minta mereka mencoba menjelaskan cara menggunakannya."},
+      {"title": "Refleksi", "body": "Perubahan apa yang paling penting setelah menerima masukan? Jelaskan dengan contoh dari uji coba."}
+    ]
+  },
+  {
+    "title": "LKPD Pengelolaan Sampah Sekolah",
+    "subject": "Projek IPAS", "level": "SMK", "topic": "Pengelolaan Sampah", "type": "LKPD Interaktif", "palette": "sage", "access": "Gratis",
+    "description": "Proyek pengamatan jenis sampah dan rancangan solusi sederhana di lingkungan sekolah.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Sampah dapat dikelompokkan berdasarkan bahan dan cara pengolahannya. Mengurangi sampah dari sumbernya sering lebih efektif daripada hanya memilah setelah sampah terbentuk."},
+      {"title": "Aktivitas proyek", "body": "Amati tempat sampah di sekolah selama dua hari. Catat jenis yang paling sering ditemukan, lalu rancang satu tindakan pencegahan yang dapat diuji selama sepekan."},
+      {"title": "Refleksi", "body": "Indikator apa yang menunjukkan bahwa tindakan kelompokmu berhasil mengurangi sampah?"}
+    ]
+  },
+  {
+    "title": "Poster Peta dan Keragaman Indonesia",
+    "subject": "Geografi", "level": "SMA", "topic": "Keragaman Indonesia", "type": "Poster Edukasi", "palette": "clay", "access": "Gratis",
+    "description": "Peta konsep keragaman bentang alam dan kaitannya dengan aktivitas masyarakat.",
+    "sections": [
+      {"title": "Konsep inti", "body": "Indonesia memiliki bentang alam yang beragam, antara lain pegunungan, dataran rendah, pesisir, dan kepulauan. Kondisi fisik wilayah memengaruhi pilihan mata pencaharian dan pola permukiman, meski bukan satu-satunya faktor."},
+      {"title": "Aktivitas", "body": "Pilih dua daerah dengan bentang alam berbeda. Bandingkan aktivitas ekonomi yang umum dan sebutkan faktor lain selain alam yang memengaruhinya."},
+      {"title": "Refleksi", "body": "Bagaimana akses transportasi dapat mengubah hubungan antara wilayah dan kegiatan ekonomi?"}
+    ]
+  }
+]

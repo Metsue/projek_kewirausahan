@@ -16,6 +16,7 @@ class UserStateController extends Controller
             'favorites.*' => ['integer', 'exists:products,id'],
             'library' => ['sometimes', 'array', 'max:1000'],
             'library.*' => ['integer', 'exists:products,id'],
+            'recentViewedId' => ['sometimes', 'nullable', 'integer', 'exists:products,id'],
             'transactions' => ['sometimes', 'array', 'max:1000'],
             'transactions.*.id' => ['required', 'string', 'max:50'],
             'transactions.*.productId' => ['nullable', 'integer', 'exists:products,id'],

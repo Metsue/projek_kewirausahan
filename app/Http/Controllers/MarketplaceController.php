@@ -13,7 +13,7 @@ class MarketplaceController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
-        $query = Product::query()->orderBy('id');
+        $query = Product::query()->with('creator')->orderBy('id');
 
         if ($user?->role === 'creator') {
             $query->where('creator_id', $user->id);

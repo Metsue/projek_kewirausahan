@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Product;
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -76,9 +77,10 @@ class MarketplaceFlowTest extends TestCase
         $otherUser = User::factory()->create(['role' => 'user']);
         $product = Product::factory()->create(['status' => 'Disetujui', 'published' => true]);
 
-        $this->actingAs($user)->putJson('/account/state', ['favorites' => [$product->id], 'library' => [], 'premium' => false])
+        $this->actingAs($user)->putJson('/account/state', ['favorites' => [$product->id], 'library' => [], 'recentViewedId' => $product->id, 'premium' => false])
             ->assertOk()->assertJsonPath('state.favorites.0', $product->id);
         $this->assertSame([$product->id], $user->fresh()->state['favorites']);
+        $this->assertSame($product->id, $user->fresh()->state['recentViewedId']);
         $this->actingAs($otherUser)->getJson('/marketplace/data')->assertJsonPath('state', []);
     }
 
@@ -128,5 +130,39 @@ class MarketplaceFlowTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()->assertSee('id="root"', false);
+    }
+
+    public function test_demo_catalog_materials_have_content_and_can_be_seeded_twice(): void
+    {
+        Storage::fake('local');
+
+        $this->seed(DatabaseSeeder::class);
+        $firstCount = Product::query()->count();
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(16, $firstCount);
+        $this->assertSame($firstCount, Product::query()->count());
+
+        $product = Product::query()->where('title', 'Modul Pecahan dalam Kehidupan Sehari-hari')->firstOrFail();
+        $this->assertCount(3, $product->data['learningContent']);
+        Storage::assertExists($product->data['mainPath']);
+
+        $this->getJson('/marketplace/data')
+            ->assertOk()
+            ->assertJsonCount(12, 'products');
+
+        $this->postJson('/auth/login', [
+            'email' => 'admin@edukitbanua.test',
+            'password' => 'admin123',
+            'role' => 'admin',
+        ])->assertOk()->assertJsonPath('user.role', 'admin');
+
+        $user = User::query()->where('email', 'user@edukitbanua.id')->firstOrFail();
+        $this->actingAs($user)->putJson('/account/state', [
+            'favorites' => [],
+            'library' => [$product->id],
+            'premium' => false,
+        ])->assertOk();
+        $this->get('/products/'.$product->id.'/download')->assertOk();
     }
 }

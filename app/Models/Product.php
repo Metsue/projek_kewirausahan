@@ -32,6 +32,7 @@ class Product extends Model
             'status' => $this->status,
             'published' => $this->published,
             'creatorId' => $this->creator_id,
+            'creatorName' => $this->creator?->name,
         ]);
     }
 }

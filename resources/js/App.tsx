@@ -3,6 +3,8 @@ import { api, CurrentUser } from "./api";
 
 type Page =
   | "home"
+  | "about"
+  | "guide"
   | "login"
   | "register"
   | "unauthorized"
@@ -75,6 +77,8 @@ type Product = {
   tpack: string;
   license: string;
   adminNote?: string;
+  creatorName?: string;
+  learningContent?: { title: string; body: string }[];
 };
 
 type FormData = {
@@ -461,6 +465,8 @@ const initialSales: Sale[] = [
 
 const pageLabels: Record<Page, string> = {
   home: "Beranda",
+  about: "Tentang Kami",
+  guide: "Cara Kerja",
   login: "Masuk",
   register: "Daftar",
   unauthorized: "Akses Ditolak",
@@ -651,7 +657,7 @@ function Icon({ name, size = 20, fill = false }: { name: string; size?: number; 
 
 function App() {
   const parsePage = (): Page => {
-    const hash = location.hash.replace("#", "") as Page;
+    const hash = location.hash.replace("#", "").split("?")[0] as Page;
     return pageLabels[hash] ? hash : "home";
   };
   const [page, setPage] = useState<Page>(parsePage);
@@ -659,7 +665,7 @@ function App() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [profileDetails, setProfileDetails] = useState({ profession: "", bio: "" });
   const [ready, setReady] = useState(false);
-  const [loginRole, setLoginRole] = useState<LoginRole>("creator");
+  const [loginRole, setLoginRole] = useState<LoginRole>("user");
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [history, setHistory] = useState<HistoryEntry[]>(initialHistory);
   const [selectedId, setSelectedId] = useState(1);
@@ -671,6 +677,7 @@ function App() {
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
   const [favorites, setFavorites] = useState<number[]>([1, 4]);
   const [library, setLibrary] = useState<number[]>([1]);
+  const [recentViewedId, setRecentViewedId] = useState<number | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([
     {
       id: "TRX-250520-1084",
@@ -719,6 +726,7 @@ function App() {
     setCreatorCount(data.creatorCount);
     setFavorites((data.state.favorites as number[]) ?? []);
     setLibrary((data.state.library as number[]) ?? []);
+    setRecentViewedId((data.state.recentViewedId as number | null) ?? null);
     setTransactions((data.state.transactions as Transaction[]) ?? []);
     setReviews((data.state.reviews as Review[]) ?? []);
     setPremium((data.state.premium as boolean) ?? false);
@@ -738,11 +746,11 @@ function App() {
     const timer = setTimeout(() => {
       api("/account/state", {
         method: "PUT",
-        body: JSON.stringify({ favorites, library, transactions, reviews, premium }),
+        body: JSON.stringify({ favorites, library, recentViewedId, transactions, reviews, premium }),
       }).catch(() => setToast("Perubahan akun belum tersimpan. Periksa koneksi."));
     }, 400);
     return () => clearTimeout(timer);
-  }, [ready, role, favorites, library, transactions, reviews, premium]);
+  }, [ready, role, favorites, library, recentViewedId, transactions, reviews, premium]);
 
   useEffect(() => {
     const onHash = () => {
@@ -960,6 +968,9 @@ function App() {
   if (page === "home") {
     return (
       <Landing
+        products={products}
+        go={go}
+        openProduct={(product) => { setSelectedId(product.id); go("public-detail"); }}
         goCatalog={() => go("catalog")}
         chooseRegister={(selectedRole) => {
           setLoginRole(selectedRole);
@@ -969,6 +980,17 @@ function App() {
           setLoginRole(selectedRole);
           go("login");
         }}
+      />
+    );
+  }
+
+  if (page === "about" || page === "guide") {
+    return (
+      <PublicInfoPage
+        page={page}
+        go={go}
+        chooseLogin={(selectedRole) => { setLoginRole(selectedRole); go("login"); }}
+        chooseRegister={() => { setLoginRole("user"); go("register"); }}
       />
     );
   }
@@ -1008,6 +1030,7 @@ function App() {
           setLoginRole(nextRole);
           go("login");
         }}
+        chooseRegister={() => { setLoginRole("user"); go("register"); }}
       />
     );
   }
@@ -1107,6 +1130,8 @@ function App() {
         setFavorites={setFavorites}
         library={library}
         setLibrary={setLibrary}
+        recentViewedId={recentViewedId}
+        setRecentViewedId={setRecentViewedId}
         transactions={transactions}
         setTransactions={setTransactions}
         reviews={reviews}
@@ -1239,6 +1264,7 @@ function PublicMarketplace({
   openProduct,
   go,
   chooseLogin,
+  chooseRegister,
 }: {
   page: Page;
   products: Product[];
@@ -1246,28 +1272,11 @@ function PublicMarketplace({
   openProduct: (product: Product) => void;
   go: (page: Page) => void;
   chooseLogin: (role: LoginRole) => void;
+  chooseRegister: () => void;
 }) {
   return (
     <main className="public-market">
-      <header className="public-header">
-        <button onClick={() => go("home")}>
-          <Logo />
-        </button>
-        <nav>
-          <button onClick={() => go("home")}>Beranda</button>
-          <button className="active" onClick={() => go("catalog")}>
-            Katalog
-          </button>
-        </nav>
-        <div className="public-actions">
-          <button className="creator-login-link" onClick={() => chooseLogin("user")}>
-            Masuk
-          </button>
-          <button className="button" onClick={() => chooseLogin("user")}>
-            Daftar
-          </button>
-        </div>
-      </header>
+      <PublicNavigation page={page} go={go} onLogin={() => chooseLogin("user")} onRegister={chooseRegister} />
       {page === "catalog" ? (
         <MarketplaceCatalog products={products} openProduct={openProduct} />
       ) : (
@@ -1390,6 +1399,8 @@ function UserWorkspace({
   setFavorites,
   library,
   setLibrary,
+  recentViewedId,
+  setRecentViewedId,
   transactions,
   setTransactions,
   reviews,
@@ -1413,6 +1424,8 @@ function UserWorkspace({
   setFavorites: (ids: number[]) => void;
   library: number[];
   setLibrary: (ids: number[]) => void;
+  recentViewedId: number | null;
+  setRecentViewedId: (id: number) => void;
   transactions: Transaction[];
   setTransactions: (items: Transaction[]) => void;
   reviews: Review[];
@@ -1430,6 +1443,7 @@ function UserWorkspace({
   );
   const open = (product: Product) => {
     setSelectedId(product.id);
+    setRecentViewedId(product.id);
     go("public-detail");
   };
   const toggleFavorite = (id: number) => {
@@ -1454,6 +1468,7 @@ function UserWorkspace({
         name={currentUser?.name ?? "Pengguna"}
         products={published}
         library={library}
+        recentViewedId={recentViewedId}
         favorites={favorites}
         premium={premium}
         go={go}
@@ -1637,6 +1652,7 @@ function UserDashboard({
   name,
   products,
   library,
+  recentViewedId,
   favorites,
   premium,
   go,
@@ -1645,11 +1661,15 @@ function UserDashboard({
   name: string;
   products: Product[];
   library: number[];
+  recentViewedId: number | null;
   favorites: number[];
   premium: boolean;
   go: (page: Page) => void;
   open: (product: Product) => void;
 }) {
+  const lastOpened = products.find((product) => product.id === recentViewedId)
+    ?? [...library].reverse().map((id) => products.find((product) => product.id === id)).find((product): product is Product => Boolean(product));
+  const favoriteProducts = products.filter((product) => favorites.includes(product.id)).slice(0, 3);
   return (
     <>
       <section className="welcome-banner">
@@ -1683,9 +1703,19 @@ function UserDashboard({
           icon="shield"
           label="Status Premium"
           value={premium ? "Aktif" : "Belum aktif"}
-          note={premium ? "Simulasi aktif" : "Mulai Rp29.000"}
+          note={premium ? "Simulasi aktif" : "Fitur demo"}
         />
         <StatCard icon="download" label="Materi tersedia" value={`${library.length}`} note="Di perpustakaan" />
+      </div>
+      <div className="learning-panels">
+        <section className="learning-panel">
+          <div className="panel-title"><div><span className="overline">LANJUTKAN BELAJAR</span><h2>Materi terakhir dibuka</h2></div><button onClick={() => go("library")}>Perpustakaan <Icon name="arrow" size={15} /></button></div>
+          {lastOpened ? <button className="last-material" onClick={() => open(lastOpened)}><ProductCover product={lastOpened} small /><span><small>{lastOpened.subject} • {lastOpened.level}</small><strong>{lastOpened.title}</strong><em>Lihat materi <Icon name="arrow" size={15} /></em></span></button> : <div className="panel-empty"><Icon name="book" size={26} /><p>Perpustakaan Anda masih kosong. Mulai dari materi gratis di katalog.</p><button onClick={() => go("catalog")}>Cari materi <Icon name="arrow" size={14} /></button></div>}
+        </section>
+        <section className="learning-panel">
+          <div className="panel-title"><div><span className="overline">SIMPAN UNTUK NANTI</span><h2>Koleksi favorit</h2></div><button onClick={() => go("favorites")}>Lihat semua <Icon name="arrow" size={15} /></button></div>
+          {favoriteProducts.length ? <div className="favorite-mini-list">{favoriteProducts.map((product) => <button key={product.id} onClick={() => open(product)}><ProductCover product={product} tiny /><span><strong>{product.title}</strong><small>{product.subject} • {product.level}</small></span><Icon name="arrow" size={16} /></button>)}</div> : <div className="panel-empty"><Icon name="star" size={26} /><p>Belum ada favorit. Tandai materi yang menarik saat menjelajahi katalog.</p><button onClick={() => go("catalog")}>Jelajahi katalog <Icon name="arrow" size={14} /></button></div>}
+        </section>
       </div>
       <div className="section-title">
         <div>
@@ -1716,13 +1746,13 @@ function MarketplaceCatalog({
   favorites?: number[];
   toggleFavorite?: (id: number) => void;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => new URLSearchParams(location.hash.split("?")[1] ?? "").get("q") ?? "");
   const [level, setLevel] = useState("Semua Jenjang");
   const [type, setType] = useState("Semua Media");
   const [sort, setSort] = useState("Terbaru");
   const filtered = products
     .filter((product) =>
-      `${product.title} ${product.subject} ${product.topic}`
+      `${product.title} ${product.subject} ${product.topic} ${product.type}`
         .toLowerCase()
         .includes(query.toLowerCase()),
     )
@@ -1819,9 +1849,7 @@ function MarketCard({
     <article className="market-card">
       <div className="market-cover">
         <ProductCover product={product} />
-        <span className="editable-label">
-          <Icon name="edit" size={12} /> Editable
-        </span>
+        {product.editable ? <span className="editable-label"><Icon name="edit" size={12} /> Editable</span> : null}
         {toggleFavorite && (
           <button
             className={favorite ? "favorite active" : "favorite"}
@@ -1840,7 +1868,7 @@ function MarketCard({
         </div>
         <h3>{product.title}</h3>
         <p>
-          Nadia Rahmawati • 4,9 <Icon name="star" size={11} fill />
+          {product.creatorName ?? "Kreator EduKit"} • {product.type}
         </p>
         <div className="market-card-foot">
           <strong>{rupiah(product.price)}</strong>
@@ -1873,6 +1901,8 @@ function MarketplaceDetail({
   review?: () => void;
 }) {
   const [preview, setPreview] = useState(1);
+  const previewCount = 1 + (product.learningContent?.length ?? 0);
+  const currentSection = preview > 1 ? product.learningContent?.[preview - 2] : null;
   return (
     <section className="market-page detail-market">
       <button className="back-link" onClick={back}>
@@ -1880,17 +1910,13 @@ function MarketplaceDetail({
       </button>
       <div className="detail-hero">
         <div className="detail-preview">
-          <ProductCover product={product} />
-          <div className="preview-pagination">
-            <button disabled={preview === 1} onClick={() => setPreview(Math.max(1, preview - 1))}>
-              ‹
-            </button>
-            <span>Preview halaman {preview} dari 3</span>
-            <button disabled={preview === 3} onClick={() => setPreview(Math.min(3, preview + 1))}>
-              ›
-            </button>
-          </div>
-          <small>Preview publik diberi batas. File lengkap tersedia setelah akses sah.</small>
+          {currentSection ? <article className="detail-preview-page"><span>{product.subject} / {product.level}</span><h2>{currentSection.title}</h2><p>{currentSection.body}</p><small>EduKit Banua</small></article> : <ProductCover product={product} />}
+          {previewCount > 1 ? <div className="preview-pagination">
+            <button aria-label="Halaman sebelumnya" disabled={preview === 1} onClick={() => setPreview(Math.max(1, preview - 1))}>‹</button>
+            <span>Pratinjau {preview} dari {previewCount}</span>
+            <button aria-label="Halaman berikutnya" disabled={preview === previewCount} onClick={() => setPreview(Math.min(previewCount, preview + 1))}>›</button>
+          </div> : null}
+          <small>Materi contoh dapat dibaca di bawah. Berkas lengkap tersedia setelah akses sah.</small>
         </div>
         <div className="detail-copy">
           <div className="market-tags">
@@ -1900,14 +1926,12 @@ function MarketplaceDetail({
           </div>
           <h1>{product.title}</h1>
           <div className="creator-line">
-            <span className="avatar">NR</span>
+            <span className="avatar">{initials(product.creatorName ?? "Kreator")}</span>
             <span>
               <small>Dibuat oleh</small>
-              <b>Nadia Rahmawati</b>
+              <b>{product.creatorName ?? "Kreator EduKit"}</b>
             </span>
-            <span className="rating">
-              <Icon name="star" size={14} fill /> 4,9 ({reviews.length || 24} ulasan)
-            </span>
+            <span className="rating"><Icon name="star" size={14} fill /> {reviews.length ? `${reviews.length} ulasan` : "Belum ada ulasan"}</span>
           </div>
           <p>{product.description}</p>
           <div className="detail-meta-grid">
@@ -1963,6 +1987,12 @@ function MarketplaceDetail({
           <p>{product.tpack}</p>
         </article>
       </div>
+      {product.learningContent?.length ? (
+        <section className="lesson-preview" aria-label="Pratinjau isi materi">
+          <div className="lesson-preview-heading"><span className="overline">PRATINJAU ISI</span><h2>Buka gambaran materi sebelum memilih</h2><p>Konten contoh dari materi ini dapat dibaca langsung di EduKit Banua.</p></div>
+          <div className="lesson-preview-grid">{product.learningContent.map((section, index) => <article key={section.title}><span>0{index + 1}</span><h3>{section.title}</h3><p>{section.body}</p></article>)}</div>
+        </section>
+      ) : null}
       {review && (
         <div className="review-summary">
           <div>
@@ -2511,6 +2541,13 @@ function AdminDashboard({
   go: (p: Page) => void;
 }) {
   const queue = products.filter((p) => ["Menunggu Kurasi", "Sedang Diperiksa"].includes(p.status));
+  const statusSummary = [
+    ["Diterbitkan", products.filter((p) => p.published).length, "published"],
+    ["Menunggu kurasi", queue.length, "pending"],
+    ["Perlu revisi", products.filter((p) => p.status === "Memerlukan Revisi").length, "revision"],
+    ["Draft / lainnya", products.filter((p) => !p.published && !["Menunggu Kurasi", "Sedang Diperiksa", "Memerlukan Revisi"].includes(p.status)).length, "other"],
+  ] as const;
+  const chartMax = Math.max(1, ...statusSummary.map((item) => item[1]));
   return (
     <>
       <WorkspaceHeading
@@ -2544,6 +2581,7 @@ function AdminDashboard({
         />
         <StatCard icon="user" label="Kreator terdaftar" value={`${creatorCount}`} note="Akun aktif" />
       </div>
+      <section className="admin-overview-chart"><div><span className="overline">PETA KATALOG</span><h2>Status materi saat ini</h2><p>Ringkasan langsung dari seluruh produk dan antrean kurasi.</p></div><div className="status-bars">{statusSummary.map(([label, count, tone]) => <div key={label} className={`status-bar ${tone}`}><span>{label}</span><div><i style={{ width: `${Math.max(4, count / chartMax * 100)}%` }} /></div><strong>{count}</strong></div>)}</div></section>
       <div className="admin-dashboard-grid">
         <section className="admin-panel">
           <div className="panel-title">
@@ -2558,7 +2596,7 @@ function AdminDashboard({
               <ProductCover product={product} />
               <div>
                 <h3>{product.title}</h3>
-                <p>Nadia Rahmawati • {product.submitted}</p>
+                <p>{product.creatorName ?? "Kreator"} • {product.submitted}</p>
               </div>
               <StatusPill status={product.status} />
               <button onClick={() => openReview(product)}>
@@ -3306,59 +3344,146 @@ function Logo({ light = false }: { light?: boolean }) {
   );
 }
 
+function PublicNavigation({ page, go, onLogin, onRegister }: {
+  page: Page;
+  go: (page: Page) => void;
+  onLogin: () => void;
+  onRegister: () => void;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const links: [Page, string][] = [["home", "Beranda"], ["catalog", "Katalog"], ["about", "Tentang"], ["guide", "Cara Kerja"]];
+  return (
+    <header className="public-header">
+      <button className="public-logo" onClick={() => go("home")} aria-label="EduKit Banua, kembali ke beranda"><Logo /></button>
+      <nav className={menuOpen ? "open" : ""} aria-label="Navigasi utama">
+        {links.map(([target, label]) => <button key={target} className={page === target || (page === "public-detail" && target === "catalog") ? "active" : ""} onClick={() => { go(target); setMenuOpen(false); }}>{label}</button>)}
+        <button className="mobile-auth" onClick={() => { onLogin(); setMenuOpen(false); }}>Masuk</button>
+        <button className="mobile-auth mobile-register" onClick={() => { onRegister(); setMenuOpen(false); }}>Daftar akun</button>
+      </nav>
+      <div className="public-actions">
+        <button className="creator-login-link" onClick={onLogin}>Masuk</button>
+        <button className="button" onClick={onRegister}>Daftar <Icon name="arrow" size={16} /></button>
+        <button className="public-menu" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? "Tutup navigasi" : "Buka navigasi"}><Icon name={menuOpen ? "close" : "menu"} /></button>
+      </div>
+    </header>
+  );
+}
+
+function PublicInfoPage({ page, go, chooseLogin, chooseRegister }: {
+  page: "about" | "guide";
+  go: (page: Page) => void;
+  chooseLogin: (role: LoginRole) => void;
+  chooseRegister: () => void;
+}) {
+  const [activeGuide, setActiveGuide] = useState<LoginRole>("user");
+  const guideContent: Record<LoginRole, { title: string; intro: string; steps: [string, string][] }> = {
+    user: {
+      title: "Untuk pengguna dan pembeli",
+      intro: "Temukan bahan ajar, lihat isi, lalu simpan koleksi yang cocok dengan kelas Anda.",
+      steps: [
+        ["Buat akun pengguna", "Daftar sebagai pengguna, lalu masuk untuk membuka perpustakaan pribadi dan daftar favorit."],
+        ["Jelajahi katalog", "Gunakan kata kunci, jenjang, jenis media, dan urutan untuk menyaring materi."],
+        ["Periksa pratinjau", "Baca tujuan, ringkasan isi, format, lisensi, dan harga pada halaman detail produk."],
+        ["Simpan dan gunakan", "Tambahkan materi gratis ke perpustakaan, unduh berkas yang tersedia, lalu beri ulasan setelah digunakan."],
+      ],
+    },
+    creator: {
+      title: "Untuk kreator pendidikan",
+      intro: "Bagikan karya Anda melalui alur pengajuan yang jelas dan pantau setiap keputusan kurasi.",
+      steps: [
+        ["Daftar sebagai kreator", "Lengkapi akun dan masuk ke ruang kerja kreator."],
+        ["Siapkan produk", "Isi judul, jenjang, mata pelajaran, tujuan, cara penggunaan, format, harga, dan lisensi."],
+        ["Unggah berkas", "Sertakan materi utama yang dapat diedit dan berkas pratinjau sebelum mengirim pengajuan."],
+        ["Pantau kurasi", "Lihat antrean, baca catatan admin, revisi bila diminta, dan periksa status publikasi."],
+      ],
+    },
+    admin: {
+      title: "Untuk admin kurasi",
+      intro: "Jaga mutu katalog lewat pemeriksaan materi dan keputusan yang tercatat.",
+      steps: [
+        ["Masuk ke portal admin", "Gunakan akun admin yang telah disediakan pengelola. Pendaftaran publik tidak membuat akun admin."],
+        ["Tinjau antrean", "Buka pengajuan baru dan periksa isi, kesesuaian jenjang, format, serta lisensi."],
+        ["Berikan keputusan", "Setujui, minta revisi dengan catatan yang jelas, atau tolak materi yang belum layak."],
+        ["Kelola katalog", "Terbitkan produk yang disetujui, pantau riwayat kurasi, dan kelola peran akun."],
+      ],
+    },
+  };
+  const teamMembers = [
+    { name: "Muhammad Indra", role: "Product Lead & UX", description: "Merancang arah produk dan pengalaman belajar yang mudah digunakan oleh semua peran.", image: "/team-muhammad-indra.jpeg" },
+    { name: "Noviyanti Agustina Putri", role: "Backend Developer & QA", description: "Menjaga alur akun, data, dan pengujian agar platform bekerja dengan andal.", image: "/team-noviyanti-agustina-putri.png" },
+    { name: "Rizqa Aulia Faiha", role: "Content & Curation", description: "Menata informasi materi dan alur kurasi agar kualitas konten mudah dinilai.", image: "/team-rizqa-aulia-faiha.jpeg" },
+    { name: "Alif'fa Nur Adya", role: "Frontend Developer", description: "Mewujudkan antarmuka katalog dan ruang kerja yang rapi, responsif, dan nyaman dibaca.", image: "/team-aliffa-nur-adya.png" },
+  ];
+  return (
+    <main className="public-site info-page">
+      <PublicNavigation page={page} go={go} onLogin={() => chooseLogin("user")} onRegister={chooseRegister} />
+      <section className="info-hero">
+        <div className="public-section info-hero-inner">
+          <div>
+            <span className="hero-kicker"><i /> {page === "about" ? "KENALI EDUKIT BANUA" : "PANDUAN PENGGUNAAN"}</span>
+            <h1>{page === "about" ? "Dibuat bersama, untuk kelas yang terus bertumbuh." : "Mulai dari langkah pertama, dengan panduan yang jelas."}</h1>
+            <p>{page === "about" ? "EduKit Banua adalah ruang karya dan koleksi media pembelajaran yang menghubungkan pendidik dengan bahan ajar terkurasi." : "Pilih peran Anda dan ikuti petunjuk singkat untuk menjelajah, berkarya, atau menjaga mutu katalog."}</p>
+            <button className="button" onClick={() => go("catalog")}>Jelajahi katalog <Icon name="arrow" size={16} /></button>
+          </div>
+          <div className="info-hero-art" aria-hidden="true"><span className="info-sun" /><span className="info-book info-book-back" /><span className="info-book info-book-front"><Icon name="book" size={68} /><b>EduKit<br />Banua</b><small>Belajar • Berkarya • Berbagi</small></span><span className="info-pencil">✦</span></div>
+        </div>
+      </section>
+      {page === "guide" ? (
+        <section className="public-section guide-section">
+          <PublicHeading eyebrow="Petunjuk EduKit" title="Panduan sesuai peran Anda" text="Setiap peran memiliki alur sederhana untuk menggunakan EduKit Banua." />
+          <div className="guide-tabs" role="tablist" aria-label="Pilih panduan">
+            {(["user", "creator", "admin"] as LoginRole[]).map((role) => <button key={role} role="tab" aria-selected={activeGuide === role} className={activeGuide === role ? "active" : ""} onClick={() => setActiveGuide(role)}><Icon name={role === "user" ? "user" : role === "creator" ? "edit" : "shield"} size={20} />{role === "user" ? "User / Buyer" : role === "creator" ? "Creator" : "Admin"}</button>)}
+          </div>
+          <div className="guide-content" role="tabpanel">
+            <div className="guide-intro"><span className="overline">LANGKAH DEMI LANGKAH</span><h2>{guideContent[activeGuide].title}</h2><p>{guideContent[activeGuide].intro}</p><button className="button" onClick={() => chooseLogin(activeGuide)}>Masuk sebagai {activeGuide === "user" ? "pengguna" : activeGuide === "creator" ? "kreator" : "admin"} <Icon name="arrow" size={16} /></button></div>
+            <ol className="guide-steps">{guideContent[activeGuide].steps.map(([title, description], index) => <li key={title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol>
+          </div>
+          <p className="guide-note">Pembayaran dan fitur Premium masih dalam tahap demonstrasi. Materi berbayar belum dapat diunduh sampai pembayaran nyata tersedia.</p>
+        </section>
+      ) : (
+        <>
+          <section className="public-section about-story"><div><span className="overline">MISI KAMI</span><h2>Materi yang baik layak ditemukan dengan mudah.</h2></div><p>Kami ingin membantu guru menghemat waktu persiapan, memberi ruang bagi kreator untuk membagikan karya, dan membuat proses kurasi terlihat jelas. Setiap materi menampilkan konteks pembelajaran, format, serta lisensi agar pengguna dapat memilih dengan percaya diri.</p></section>
+          <section className="public-section team-section"><PublicHeading eyebrow="Di balik EduKit Banua" title="Kenali tim pengembang kami" text="Empat orang dengan peran yang saling melengkapi untuk menghadirkan pengalaman belajar yang lebih baik." /><div className="team-grid">{teamMembers.map((member) => <article key={member.name} className="team-card"><div className="team-portrait"><img src={member.image} alt={`Foto ${member.name}`} loading="lazy" /></div><div><span className="overline">{member.role}</span><h3>{member.name}</h3><p>{member.description}</p></div></article>)}</div></section>
+        </>
+      )}
+      <section className="public-section info-cta"><div><span className="overline">MULAI BERSAMA</span><h2>Temukan materi untuk kelas berikutnya.</h2><p>Katalog terkurasi dan petunjuk penggunaan siap membantu Anda memulai.</p></div><button className="button gold" onClick={() => go("catalog")}>Buka katalog <Icon name="arrow" size={16} /></button></section>
+      <footer className="simple-public-footer"><div className="public-section"><Logo light /><span>© {new Date().getFullYear()} EduKit Banua • Dari Banua, untuk pendidikan Indonesia.</span><nav><button onClick={() => go("home")}>Beranda</button><button onClick={() => go("about")}>Tentang</button><button onClick={() => go("guide")}>Cara Kerja</button></nav></div></footer>
+    </main>
+  );
+}
+
 function Landing({
+  products,
+  go,
+  openProduct,
   chooseLogin,
   chooseRegister,
   goCatalog,
 }: {
+  products: Product[];
+  go: (page: Page) => void;
+  openProduct: (product: Product) => void;
   chooseLogin: (role: LoginRole) => void;
   chooseRegister: (role: "user" | "creator") => void;
   goCatalog: () => void;
 }) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [loginChooserOpen, setLoginChooserOpen] = useState(false);
   const [registerChooserOpen, setRegisterChooserOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const published = products.filter((product) => product.published && product.status === "Disetujui");
+  const searchCatalog = (query: string) => { location.hash = `catalog?q=${encodeURIComponent(query)}`; };
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-    setMenuOpen(false);
   };
   const categories = [
     ["01", "LKPD Interaktif", "Aktivitas terarah yang mudah disesuaikan."],
     ["02", "Slide Presentasi", "Visual pembelajaran siap digunakan di kelas."],
-    ["03", "Kuis Edukasi", "Evaluasi formatif yang lebih menyenangkan."],
+    ["03", "Kuis", "Evaluasi formatif yang lebih menyenangkan."],
     ["04", "Poster Edukasi", "Ringkasan konsep yang kuat dan berkesan."],
   ];
   return (
     <main className="public-site">
-      <header className="public-header">
-        <button
-          className="public-logo"
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
-          <Logo />
-        </button>
-        <nav className={menuOpen ? "open" : ""}>
-          <button onClick={() => scrollTo("beranda")}>Beranda</button>
-          <button onClick={goCatalog}>Katalog</button>
-          <button onClick={() => scrollTo("tentang")}>Tentang</button>
-          <button onClick={() => scrollTo("cara-kerja")}>Cara Kerja</button>
-        </nav>
-        <div className="public-actions">
-          <button className="creator-login-link" onClick={() => setLoginChooserOpen(true)}>
-            Masuk
-          </button>
-          <button className="button" onClick={() => setRegisterChooserOpen(true)}>
-            Daftar <Icon name="arrow" size={15} />
-          </button>
-          <button
-            className="public-menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Buka navigasi"
-          >
-            <Icon name={menuOpen ? "close" : "menu"} />
-          </button>
-        </div>
-      </header>
+      <PublicNavigation page="home" go={go} onLogin={() => setLoginChooserOpen(true)} onRegister={() => setRegisterChooserOpen(true)} />
 
       <section className="public-hero" id="beranda">
         <div className="public-hero-inner">
@@ -3373,6 +3498,11 @@ function Landing({
               EduKit Banua mempertemukan pendidik dengan materi editable yang terkurasi, terjangkau,
               dan relevan untuk pembelajaran Indonesia.
             </p>
+            <form className="hero-search" onSubmit={(event) => { event.preventDefault(); searchCatalog(search.trim()); }}>
+              <Icon name="search" size={20} />
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari IPA, matematika, poster, atau topik..." aria-label="Cari materi pembelajaran" />
+              <button type="submit">Cari Materi <Icon name="arrow" size={16} /></button>
+            </form>
             <div className="public-hero-actions">
               <button className="button public-primary" onClick={goCatalog}>
                 Jelajahi Media <Icon name="arrow" size={16} />
@@ -3441,6 +3571,13 @@ function Landing({
         </div>
       </section>
 
+      <section className="public-proof public-section" aria-label="Jelajahi koleksi EduKit Banua">
+        <div><strong>{published.length}+</strong><span>materi siap dijelajahi</span></div>
+        <div><strong>3</strong><span>jenjang pendidikan</span></div>
+        <div><strong>4</strong><span>format pembelajaran</span></div>
+        <div><strong>1</strong><span>ruang berkarya bersama</span></div>
+      </section>
+
       <section className="public-section category-section" id="kategori">
         <PublicHeading
           eyebrow="Jelajahi format"
@@ -3449,7 +3586,7 @@ function Landing({
         />
         <div className="landing-categories">
           {categories.map((category) => (
-            <button key={category[0]} onClick={() => scrollTo("materi")}>
+            <button key={category[0]} onClick={() => searchCatalog(category[1])}>
               <span>{category[0]}</span>
               <div>
                 <h3>{category[1]}</h3>
@@ -3471,8 +3608,8 @@ function Landing({
             text="Contoh karya pendidik yang telah melewati proses kurasi EduKit Banua."
           />
           <div className="landing-products">
-            {initialProducts
-              .filter((product) => product.published)
+            {published
+              .slice(0, 4)
               .map((product) => (
                 <article key={product.id}>
                   <ProductCover product={product} />
@@ -3482,7 +3619,7 @@ function Landing({
                       <span>{product.subject}</span>
                     </div>
                     <h3>{product.title}</h3>
-                    <p>oleh Nadia Rahma, S.Pd.</p>
+                    <p>{product.subject} • {product.level}</p>
                     <div>
                       <strong>{rupiah(product.price)}</strong>
                       <span>
@@ -3506,6 +3643,21 @@ function Landing({
         </div>
       </section>
 
+      <section className="public-section latest-public">
+        <PublicHeading eyebrow="Baru di EduKit" title="Materi terbaru, ide baru untuk kelas" text="Jelajahi pilihan terbaru dengan pratinjau isi sebelum Anda menyimpannya." />
+        <div className="latest-book-grid">
+          {[...published].sort((a, b) => b.id - a.id).slice(0, 5).map((product) => (
+            <button key={product.id} className="latest-book" onClick={() => openProduct(product)}>
+              <ProductCover product={product} />
+              <span>{product.level} • {product.subject}</span>
+              <strong>{product.title}</strong>
+              <small>{rupiah(product.price)}</small>
+            </button>
+          ))}
+        </div>
+        <button className="button secondary latest-more" onClick={goCatalog}>Lihat seluruh katalog <Icon name="arrow" size={16} /></button>
+      </section>
+
       <section className="public-section public-about" id="tentang">
         <div className="about-copy">
           <span className="overline">Mengapa EduKit Banua</span>
@@ -3518,7 +3670,7 @@ function Landing({
             Kami membangun ruang yang menjaga kualitas karya pendidik sekaligus membantu guru
             menemukan materi yang dapat langsung digunakan dan disesuaikan.
           </p>
-          <button className="button" onClick={() => scrollTo("cara-kerja")}>
+          <button className="button" onClick={() => go("guide")}>
             Lihat Cara Kerja <Icon name="arrow" size={15} />
           </button>
         </div>
@@ -3607,15 +3759,15 @@ function Landing({
           </div>
           <div>
             <b>Jelajahi</b>
-            <button onClick={() => scrollTo("kategori")}>Katalog</button>
-            <button onClick={() => scrollTo("tentang")}>Tentang</button>
-            <button onClick={() => scrollTo("cara-kerja")}>Cara Kerja</button>
+            <button onClick={goCatalog}>Katalog</button>
+            <button onClick={() => go("about")}>Tentang</button>
+            <button onClick={() => go("guide")}>Cara Kerja</button>
           </div>
           <div>
             <b>Kreator</b>
             <button onClick={() => chooseLogin("creator")}>Masuk Kreator</button>
             <button onClick={() => chooseRegister("creator")}>Mulai Berkarya</button>
-            <button onClick={() => scrollTo("cara-kerja")}>Proses Kurasi</button>
+            <button onClick={() => go("guide")}>Proses Kurasi</button>
           </div>
           <div>
             <b>Dukungan</b>
@@ -4365,7 +4517,7 @@ function Dashboard({
         />
         <StatCard
           icon="check"
-          value={products.filter((item) => item.status === "Disetujui").length}
+          value={products.filter((item) => item.status === "Disetujui" && item.published).length}
           label="Produk Diterbitkan"
           note="Tampil di marketplace"
           tone="green"

@@ -62,6 +62,7 @@
   flex: none;
 }
 .overline {
+  text-decoration: none;
   color: var(--green);
   font-size: 9px;
   font-weight: 800;
@@ -3893,6 +3894,8 @@ select {
   text-align: center;
   position: relative;
   animation: modal-in 0.2s ease;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
 }
 .role-chooser > h2 {
   margin: 7px 0;
@@ -3901,16 +3904,18 @@ select {
 }
 .role-chooser > p {
   color: var(--muted);
-  font-size: 8px;
+  font-size: 14px;
+  line-height: 1.6;
 }
 .role-choice-grid {
   margin-top: 27px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
 }
 .role-choice-grid > button {
-  min-height: 245px;
+  min-width: 0;
+  min-height: 280px;
   padding: 24px;
   border: 2px solid var(--line);
   border-radius: 15px;
@@ -3928,25 +3933,7 @@ select {
   box-shadow: var(--soft-shadow);
   transform: translateY(-3px);
 }
-.role-choice-grid > button.featured {
-  border-color: var(--gold);
-  background: #fffdf8;
-}
-.role-choice-grid > button > em {
-  padding: 5px 8px;
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  border-radius: 999px;
-  background: var(--gold-soft);
-  color: #85621a;
-  font-size: 5px;
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.role-choice-grid > button > span {
+.role-choice-grid > button > .role-choice-icon {
   width: 46px;
   height: 46px;
   margin-bottom: 18px;
@@ -3956,27 +3943,28 @@ select {
   display: grid;
   place-items: center;
 }
-.role-choice-grid > button:first-child > span {
+.role-choice-grid > button:first-child > .role-choice-icon {
   background: #e8efed;
   color: #566f67;
 }
-.role-choice-grid > button:last-child > span {
+.role-choice-grid > button:last-child > .role-choice-icon {
   background: var(--gold-soft);
   color: #88651a;
 }
 .role-choice-grid small {
   color: var(--green);
-  font-size: 6px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
 }
 .role-choice-grid h3 {
-  margin: 8px 0 7px;
-  font-size: 12px;
+  margin: 8px 0 10px;
+  font-size: 18px;
+  line-height: 1.4;
 }
 .role-choice-grid p {
   color: var(--muted);
-  font-size: 7px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .role-choice-grid > button > i {
@@ -3986,14 +3974,16 @@ select {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 7px;
+  font-size: 14px;
   font-style: normal;
   font-weight: 800;
 }
 .role-cancel {
   margin: 20px auto 0;
+  min-height: 44px;
+  padding: 8px 12px;
   color: var(--green);
-  font-size: 7px;
+  font-size: 14px;
   font-weight: 800;
 }
 .confirm-modal {
@@ -4742,7 +4732,7 @@ select {
     min-height: 150px;
     padding: 18px;
   }
-  .role-choice-grid > button > span {
+  .role-choice-grid > button > .role-choice-icon {
     width: 38px;
     height: 38px;
     margin-bottom: 11px;
@@ -6381,10 +6371,11 @@ select {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .register-admin-note {
-  margin-top: 17px;
+  margin-top: 20px;
   color: var(--muted);
   display: block;
-  font-size: 8px;
+  font-size: 13px;
+  line-height: 1.6;
   text-align: center;
 }
 .register-page {
@@ -6396,8 +6387,19 @@ select {
 .register-form-side {
   padding: 30px clamp(35px, 7vw, 100px) 45px;
 }
-.register-logo {
-  margin-bottom: 38px;
+.register-brand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.register-brand-row .back-to-site {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
 }
 .register-form-wrap {
   width: min(440px, 100%);
@@ -6544,11 +6546,8 @@ select {
     padding: 25px 30px 45px;
   }
   .register-visual {
-    min-height: 460px;
-    grid-row: 1;
-  }
-  .register-logo {
-    margin-bottom: 30px;
+    min-height: 320px;
+    grid-row: auto;
   }
 }
 @media (max-width: 600px) {

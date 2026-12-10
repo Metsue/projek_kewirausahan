@@ -3839,17 +3839,20 @@ function RegisterChooser({
               <span className={`role-choice-icon ${option.role}`}>
                 <Icon name={option.icon} size={24} />
               </span>
-              <span>
-                <b>{option.title}</b>
-                <small>{option.text}</small>
-              </span>
-              <Icon name="arrow" size={17} />
+              <h3>{option.title}</h3>
+              <p>{option.text}</p>
+              <i>
+                Buat akun <Icon name="arrow" size={17} />
+              </i>
             </button>
           ))}
         </div>
         <small className="register-admin-note">
           Akun Admin tidak dapat didaftarkan secara mandiri.
         </small>
+        <button className="role-cancel" onClick={close}>
+          Kembali ke halaman utama
+        </button>
       </section>
     </div>
   );
@@ -3892,9 +3895,14 @@ function RegisterPage({
   return (
     <main className="register-page">
       <section className="register-form-side">
-        <button className="register-logo" onClick={goHome}>
-          <Logo />
-        </button>
+        <div className="register-brand-row">
+          <button onClick={goHome} aria-label="Kembali ke Beranda EduKit Banua">
+            <Logo />
+          </button>
+          <button className="back-to-site" onClick={goHome}>
+            <Icon name="back" size={15} /> Website Utama
+          </button>
+        </div>
         <div className="register-form-wrap">
           <span className="overline">
             DAFTAR SEBAGAI {role === "creator" ? "KREATOR" : "PENGGUNA"}
@@ -4042,11 +4050,9 @@ function RoleChooser({ close, choose }: { close: () => void; choose: (role: Logi
           {roles.map((item) => (
             <button
               key={item.id}
-              className={item.id === "creator" ? "featured" : ""}
               onClick={() => choose(item.id)}
             >
-              {item.id === "creator" && <em>Portal aktif</em>}
-              <span>
+              <span className={`role-choice-icon ${item.id}`}>
                 <Icon name={item.icon} size={22} />
               </span>
               <small>{item.label}</small>

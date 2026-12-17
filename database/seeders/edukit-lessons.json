@@ -2,149 +2,1021 @@
   {
     "title": "LKPD Interaktif Sistem Pencernaan",
     "sections": [
-      {"title": "Konsep inti", "body": "Makanan dipecah secara mekanik dan kimiawi agar zat gizinya dapat diserap. Urutannya dimulai dari mulut, kerongkongan, lambung, usus halus, usus besar, lalu anus. Usus halus adalah lokasi utama penyerapan nutrisi."},
-      {"title": "Aktivitas kelas", "body": "Gambarlah jalur makanan dan beri label setiap organ. Dalam kelompok, jelaskan perbedaan fungsi lambung dan usus halus serta peran enzim pencernaan."},
-      {"title": "Refleksi", "body": "Mengapa makanan perlu dikunyah dengan baik? Sebutkan dua kebiasaan yang membantu menjaga kesehatan sistem pencernaan."}
-    ]
+      {
+        "title": "Perjalanan makanan di dalam tubuh",
+        "body": "Makanan dipecah secara mekanik dan kimiawi agar zat gizinya dapat diserap. Urutannya dimulai dari mulut, kerongkongan, lambung, usus halus, usus besar, lalu anus. Usus halus adalah lokasi utama penyerapan nutrisi.",
+        "points": [
+          "Mulut: gigi memecah makanan dan air liur membantu pencernaan karbohidrat.",
+          "Lambung: otot mengaduk makanan; asam dan enzim membantu pencernaan protein.",
+          "Usus halus: pencernaan dilanjutkan dan sebagian besar zat gizi diserap."
+        ],
+        "example": {
+          "title": "Contoh: saat kita makan nasi",
+          "text": "Nasi dikunyah di mulut sebelum ditelan. Gerak peristaltik mendorong makanan melalui kerongkongan menuju lambung. Setelah diproses lebih lanjut, zat gizi diserap di usus halus dan dibawa darah ke bagian tubuh yang memerlukannya."
+        }
+      },
+      {
+        "title": "Aktivitas kelas",
+        "body": "Gambarlah jalur makanan dan beri label setiap organ. Dalam kelompok, jelaskan perbedaan fungsi lambung dan usus halus serta peran enzim pencernaan.",
+        "activity": "Buat tabel dua kolom: organ dan fungsi. Lengkapi enam organ pada jalur pencernaan lalu jelaskan tabelmu kepada teman."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Mengapa makanan perlu dikunyah dengan baik? Sebutkan dua kebiasaan yang membantu menjaga kesehatan sistem pencernaan.",
+        "questions": [
+          {
+            "prompt": "Urutkan organ berikut: lambung, mulut, usus halus, kerongkongan.",
+            "answer": "Mulut - kerongkongan - lambung - usus halus. Urutan ini menunjukkan arah perjalanan makanan."
+          },
+          {
+            "prompt": "Apakah penyerapan nutrisi sama dengan pencernaan? Jelaskan.",
+            "answer": "Berbeda. Pencernaan menguraikan makanan menjadi molekul yang lebih sederhana, sedangkan penyerapan memindahkan zat gizi hasil pencernaan ke peredaran darah atau limfa."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 35000,
+    "access": "Pay-per-download"
   },
   {
     "title": "Slide Presentasi Ekosistem",
     "sections": [
-      {"title": "Konsep inti", "body": "Ekosistem terdiri atas komponen biotik seperti tumbuhan, hewan, dan pengurai, serta komponen abiotik seperti air, cahaya, dan tanah. Interaksi keduanya membentuk keseimbangan lingkungan."},
-      {"title": "Aktivitas kelas", "body": "Amati halaman sekolah. Catat tiga komponen biotik dan tiga abiotik, lalu buat satu contoh rantai makanan yang mungkin terjadi di sana."},
-      {"title": "Refleksi", "body": "Apa yang dapat terjadi jika salah satu konsumen dalam rantai makanan berkurang drastis? Jelaskan alasanmu."}
-    ]
+      {
+        "title": "Hubungan antarkomponen ekosistem",
+        "body": "Ekosistem terdiri atas komponen biotik seperti tumbuhan, hewan, dan pengurai, serta komponen abiotik seperti air, cahaya, dan tanah. Interaksi keduanya membentuk keseimbangan lingkungan.",
+        "table": {
+          "headers": [
+            "Komponen",
+            "Contoh di sekolah",
+            "Peran"
+          ],
+          "rows": [
+            [
+              "Produsen",
+              "Rumput",
+              "Membuat makanan melalui fotosintesis"
+            ],
+            [
+              "Konsumen",
+              "Belalang",
+              "Memakan tumbuhan"
+            ],
+            [
+              "Pengurai",
+              "Jamur",
+              "Menguraikan sisa organisme"
+            ],
+            [
+              "Abiotik",
+              "Air dan cahaya",
+              "Mendukung kehidupan"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Rantai makanan sederhana",
+          "text": "Rumput - belalang - katak - ular. Panah pada diagram rantai makanan diarahkan dari sumber makanan menuju pemakannya untuk menunjukkan perpindahan energi."
+        }
+      },
+      {
+        "title": "Aktivitas kelas",
+        "body": "Amati halaman sekolah. Catat tiga komponen biotik dan tiga abiotik, lalu buat satu contoh rantai makanan yang mungkin terjadi di sana.",
+        "activity": "Susun satu slide berisi diagram rantai makanan di lingkunganmu. Cantumkan komponen biotik dan satu faktor abiotik yang memengaruhinya."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Apa yang dapat terjadi jika salah satu konsumen dalam rantai makanan berkurang drastis? Jelaskan alasanmu.",
+        "questions": [
+          {
+            "prompt": "Mengapa jamur tidak dikelompokkan sebagai produsen?",
+            "answer": "Jamur tidak membuat makanan melalui fotosintesis. Banyak jamur memperoleh nutrisi dengan menguraikan bahan organik."
+          },
+          {
+            "prompt": "Jika populasi katak menurun, apa kemungkinan dampaknya pada belalang?",
+            "answer": "Jumlah belalang dapat meningkat karena berkurangnya pemangsa. Dampak sebenarnya juga dipengaruhi makanan, penyakit, dan predator lain."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 30000,
+    "access": "Pay-per-download"
   },
   {
     "title": "Kuis Matematika Kelas VII",
     "sections": [
-      {"title": "Konsep inti", "body": "Bentuk aljabar menggunakan huruf sebagai variabel untuk mewakili bilangan. Suku sejenis memiliki variabel dan pangkat yang sama, sehingga koefisiennya dapat dijumlahkan atau dikurangkan."},
-      {"title": "Latihan", "body": "Sederhanakan 3x + 5x - 2 dan 4a + 2b - a. Tuliskan langkah pengelompokan suku sejenis sebelum menghitung hasil akhir."},
-      {"title": "Pembahasan", "body": "3x + 5x - 2 = 8x - 2. Pada soal kedua, 4a - a = 3a sehingga hasilnya 3a + 2b."}
-    ]
+      {
+        "title": "Mengenali suku sejenis",
+        "body": "Bentuk aljabar menggunakan huruf sebagai variabel untuk mewakili bilangan. Suku sejenis memiliki variabel dan pangkat yang sama, sehingga koefisiennya dapat dijumlahkan atau dikurangkan.",
+        "points": [
+          "Pada 3x + 2, angka 3 disebut koefisien, x variabel, dan 2 konstanta.",
+          "3x dan 5x adalah suku sejenis karena variabel dan pangkatnya sama.",
+          "2x dan 2y bukan suku sejenis; keduanya tidak dapat digabung menjadi 4xy."
+        ],
+        "example": {
+          "title": "Contoh dikerjakan",
+          "text": "Sederhanakan 7a - 2a + 4. Kelompokkan suku dengan variabel a: (7 - 2)a + 4 = 5a + 4. Konstanta 4 tetap dituliskan karena bukan suku sejenis dengan a."
+        }
+      },
+      {
+        "title": "Latihan",
+        "body": "Sederhanakan 3x + 5x - 2 dan 4a + 2b - a. Tuliskan langkah pengelompokan suku sejenis sebelum menghitung hasil akhir.",
+        "activity": "Buat satu soal aljabar menggunakan jumlah buku atau pensil, lalu tukarkan dengan teman untuk diselesaikan."
+      },
+      {
+        "title": "Pembahasan",
+        "body": "3x + 5x - 2 = 8x - 2. Pada soal kedua, 4a - a = 3a sehingga hasilnya 3a + 2b.",
+        "questions": [
+          {
+            "prompt": "Sederhanakan 6x + 2x - 3.",
+            "answer": "6x + 2x - 3 = (6 + 2)x - 3 = 8x - 3."
+          },
+          {
+            "prompt": "Sederhanakan 5a + 3b - 2a + b.",
+            "answer": "Kelompokkan a dan b: (5 - 2)a + (3 + 1)b = 3a + 4b."
+          },
+          {
+            "prompt": "Jika x = 2, berapa nilai 4x + 1?",
+            "answer": "Substitusikan x dengan 2: 4(2) + 1 = 9."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 25000,
+    "access": "Pay-per-download"
   },
   {
     "title": "Poster Edukasi Perubahan Iklim",
     "sections": [
-      {"title": "Konsep inti", "body": "Perubahan iklim adalah perubahan pola iklim jangka panjang. Peningkatan gas rumah kaca akibat pembakaran bahan bakar fosil dan perubahan penggunaan lahan mendorong kenaikan suhu rata-rata bumi."},
-      {"title": "Dampak dan tindakan", "body": "Dampaknya mencakup cuaca ekstrem, naiknya permukaan laut, dan gangguan ekosistem. Sekolah dapat menghemat energi, mengurangi sampah, dan merawat ruang hijau sebagai langkah awal."},
-      {"title": "Diskusi", "body": "Pilih satu kegiatan di sekolah yang menghasilkan emisi. Rancang perubahan sederhana, lalu jelaskan bagaimana keberhasilannya dapat diukur."}
-    ]
+      {
+        "title": "Memahami perubahan iklim",
+        "body": "Perubahan iklim adalah perubahan pola iklim jangka panjang. Peningkatan gas rumah kaca akibat pembakaran bahan bakar fosil dan perubahan penggunaan lahan mendorong kenaikan suhu rata-rata bumi.",
+        "points": [
+          "Cuaca menggambarkan kondisi atmosfer dalam waktu singkat; iklim menunjukkan pola jangka panjang.",
+          "Gas rumah kaca menahan sebagian panas di atmosfer. Aktivitas manusia meningkatkan konsentrasi beberapa gas ini.",
+          "Penghematan energi dan pengurangan limbah dapat menjadi bagian dari upaya mengurangi emisi."
+        ],
+        "example": {
+          "title": "Baca pesan poster",
+          "text": "Slogan: Hemat energi, mulai dari kelas. Penjelasan: matikan lampu dan perangkat saat tidak digunakan. Indikator: catat jumlah ruang kosong yang perangkatnya masih menyala, lalu bandingkan sebelum dan sesudah kampanye."
+        }
+      },
+      {
+        "title": "Dampak dan tindakan",
+        "body": "Dampaknya mencakup cuaca ekstrem, naiknya permukaan laut, dan gangguan ekosistem. Sekolah dapat menghemat energi, mengurangi sampah, dan merawat ruang hijau sebagai langkah awal.",
+        "activity": "Buat poster dengan satu masalah, satu tindakan, dan satu indikator keberhasilan. Gunakan contoh kegiatan yang bisa dilakukan di sekolah."
+      },
+      {
+        "title": "Diskusi",
+        "body": "Pilih satu kegiatan di sekolah yang menghasilkan emisi. Rancang perubahan sederhana, lalu jelaskan bagaimana keberhasilannya dapat diukur.",
+        "questions": [
+          {
+            "prompt": "Apakah satu hari yang dingin membuktikan perubahan iklim tidak terjadi?",
+            "answer": "Tidak. Satu hari adalah pengamatan cuaca; penilaian iklim memerlukan data jangka panjang dari banyak pengamatan."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 0,
+    "access": "Gratis"
   },
   {
     "title": "LKPD Struktur Jaringan Tumbuhan",
     "sections": [
-      {"title": "Konsep inti", "body": "Jaringan meristem aktif membelah, sedangkan jaringan dewasa menjalankan fungsi khusus. Xilem mengangkut air dan mineral dari akar; floem menyalurkan hasil fotosintesis ke bagian tumbuhan lain."},
-      {"title": "Pengamatan", "body": "Amati irisan batang atau gambar preparat. Tandai lokasi epidermis, xilem, dan floem. Catat perbedaan bentuk serta fungsi yang dapat disimpulkan."},
-      {"title": "Refleksi", "body": "Mengapa tumbuhan membutuhkan dua jaringan pengangkut yang berbeda?"}
-    ]
+      {
+        "title": "Jaringan dan fungsi tumbuhan",
+        "body": "Jaringan meristem aktif membelah, sedangkan jaringan dewasa menjalankan fungsi khusus. Xilem mengangkut air dan mineral dari akar; floem menyalurkan hasil fotosintesis ke bagian tumbuhan lain.",
+        "table": {
+          "headers": [
+            "Jaringan",
+            "Fungsi utama"
+          ],
+          "rows": [
+            [
+              "Epidermis",
+              "Melindungi permukaan organ"
+            ],
+            [
+              "Meristem",
+              "Membentuk sel baru untuk pertumbuhan"
+            ],
+            [
+              "Xilem",
+              "Mengangkut air dan mineral"
+            ],
+            [
+              "Floem",
+              "Mengangkut hasil fotosintesis"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Menghubungkan struktur dan fungsi",
+          "text": "Akar menyerap air dari tanah. Air bergerak melalui xilem menuju daun. Gula yang dihasilkan daun kemudian didistribusikan melalui floem ke organ yang memerlukannya."
+        }
+      },
+      {
+        "title": "Pengamatan",
+        "body": "Amati irisan batang atau gambar preparat. Tandai lokasi epidermis, xilem, dan floem. Catat perbedaan bentuk serta fungsi yang dapat disimpulkan.",
+        "activity": "Gambar penampang batang sederhana. Beri warna berbeda untuk epidermis, xilem, dan floem, lalu tambahkan keterangan fungsi."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Mengapa tumbuhan membutuhkan dua jaringan pengangkut yang berbeda?",
+        "questions": [
+          {
+            "prompt": "Jaringan apa yang berperan pada pertumbuhan ujung akar?",
+            "answer": "Jaringan meristem, karena sel-selnya aktif membelah."
+          },
+          {
+            "prompt": "Apa perbedaan fungsi xilem dan floem?",
+            "answer": "Xilem terutama mengangkut air dan mineral, sedangkan floem mengangkut hasil fotosintesis."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 40000,
+    "access": "Pay-per-download"
   },
   {
     "title": "Slide Eksperimen Fotosintesis",
     "sections": [
-      {"title": "Konsep inti", "body": "Fotosintesis menggunakan energi cahaya untuk mengubah air dan karbon dioksida menjadi glukosa; oksigen dilepaskan sebagai hasil samping. Klorofil membantu menyerap energi cahaya."},
-      {"title": "Rancangan percobaan", "body": "Bandingkan tanaman yang mendapat cahaya cukup dan cahaya terbatas. Tetapkan jenis tanaman, jumlah air, serta lama pengamatan yang sama agar perbandingan lebih adil."},
-      {"title": "Kesimpulan", "body": "Catat perubahan yang diamati dan jelaskan apakah data mendukung dugaan tentang peran cahaya. Hindari menyimpulkan lebih jauh daripada bukti yang tersedia."}
-    ]
+      {
+        "title": "Cahaya dan fotosintesis",
+        "body": "Fotosintesis menggunakan energi cahaya untuk mengubah air dan karbon dioksida menjadi glukosa; oksigen dilepaskan sebagai hasil samping. Klorofil membantu menyerap energi cahaya.",
+        "points": [
+          "Bahan yang digunakan: air dan karbon dioksida.",
+          "Energi cahaya diserap oleh pigmen, terutama klorofil.",
+          "Glukosa menyimpan energi kimia; oksigen dilepaskan dalam prosesnya."
+        ],
+        "example": {
+          "title": "Menentukan variabel percobaan",
+          "text": "Pertanyaan: apakah banyaknya cahaya memengaruhi pertumbuhan tanaman? Variabel yang diubah: paparan cahaya. Variabel yang dicatat: tinggi dan kondisi daun. Jenis tanaman, media, volume air, dan lama pengamatan dibuat sama."
+        }
+      },
+      {
+        "title": "Rancangan percobaan",
+        "body": "Bandingkan tanaman yang mendapat cahaya cukup dan cahaya terbatas. Tetapkan jenis tanaman, jumlah air, serta lama pengamatan yang sama agar perbandingan lebih adil.",
+        "activity": "Susun tabel pengamatan harian berisi tanggal, perlakuan, tinggi tanaman, dan kondisi daun. Jelaskan keterbatasan kesimpulanmu."
+      },
+      {
+        "title": "Kesimpulan",
+        "body": "Catat perubahan yang diamati dan jelaskan apakah data mendukung dugaan tentang peran cahaya. Hindari menyimpulkan lebih jauh daripada bukti yang tersedia.",
+        "questions": [
+          {
+            "prompt": "Mengapa volume air harus dibuat sama pada kedua kelompok?",
+            "answer": "Agar perbedaan hasil tidak disebabkan oleh jumlah air. Ini membantu mengisolasi pengaruh paparan cahaya."
+          },
+          {
+            "prompt": "Apakah tinggi tanaman saja cukup untuk mengukur laju fotosintesis?",
+            "answer": "Tidak. Tinggi dipengaruhi banyak faktor dan tidak mengukur fotosintesis secara langsung. Catatan ini harus dinyatakan sebagai keterbatasan percobaan."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 30000,
+    "access": "Pay-per-download"
   },
   {
     "title": "Modul Pecahan dalam Kehidupan Sehari-hari",
-    "subject": "Matematika", "level": "SMP", "topic": "Pecahan", "type": "LKPD Interaktif", "palette": "gold", "access": "Gratis",
-    "description": "Latihan memahami pecahan melalui resep, pembagian porsi, dan perbandingan sederhana.",
+    "subject": "Matematika",
+    "level": "SMP",
+    "topic": "Pecahan",
+    "type": "Modul",
+    "palette": "gold",
+    "access": "Pay-per-download",
+    "description": "Modul belajar pecahan dengan konsep visual, contoh penyelesaian, latihan bertahap, pembahasan, dan proyek resep sederhana.",
     "sections": [
-      {"title": "Konsep inti", "body": "Pecahan a/b menunjukkan a bagian dari b bagian sama besar, dengan b tidak sama dengan nol. Pecahan senilai memiliki nilai sama walaupun pembilang dan penyebutnya berbeda."},
-      {"title": "Aktivitas", "body": "Sebuah resep memakai 3/4 gelas tepung. Jika membuat dua kali resep, berapa gelas tepung yang diperlukan? Gambarkan dua kelompok 3/4 sebelum menghitung."},
-      {"title": "Pembahasan", "body": "Dua kali 3/4 sama dengan 6/4 atau 1 1/2 gelas. Bandingkan hasil gambar dengan perhitungan."}
-    ]
+      {
+        "title": "Mengenal pecahan dari hal sehari-hari",
+        "body": "Satu kue dibagi menjadi empat bagian sama besar. Jika kamu mengambil satu bagian, kamu mengambil 1/4 kue. Angka 1 disebut pembilang: banyaknya bagian yang dipilih. Angka 4 disebut penyebut: banyaknya bagian sama besar dalam satu keseluruhan.\n\nPecahan membantu kita menyatakan ukuran yang tidak selalu bulat, misalnya setengah liter air, seperempat jam, atau tiga perempat meter pita. Dalam modul ini, gunakan gambar atau benda di sekitarmu untuk memeriksa setiap perhitungan.",
+        "points": [
+          "Tujuan: menjelaskan pembilang dan penyebut, menemukan pecahan senilai, serta menjumlahkan pecahan sederhana.",
+          "Alat: kertas, pensil, penggaris, dan pensil warna.",
+          "Waktu belajar yang disarankan: dua kegiatan masing-masing 30 menit."
+        ],
+        "example": {
+          "title": "Coba bayangkan",
+          "text": "Lipat kertas menjadi empat bagian yang sama. Warnai tiga bagian. Bagian berwarna menyatakan 3/4; bagian yang tidak berwarna menyatakan 1/4."
+        },
+        "takeaway": "Pecahan selalu mengacu pada satu keseluruhan yang dibagi menjadi bagian-bagian sama besar."
+      },
+      {
+        "title": "Pecahan senilai dan perbandingan",
+        "body": "Dua pecahan dapat ditulis berbeda tetapi menyatakan jumlah yang sama. Setengah kue sama dengan dua dari empat bagian kue yang sama: 1/2 = 2/4. Pecahan senilai diperoleh dengan mengalikan atau membagi pembilang dan penyebut dengan bilangan bukan nol yang sama.\n\nUntuk membandingkan pecahan dengan penyebut berbeda, ubah ke penyebut yang sama. Jangan membandingkan hanya dari besar angka penyebutnya.",
+        "table": {
+          "headers": [
+            "Pecahan",
+            "Dikalikan",
+            "Pecahan senilai"
+          ],
+          "rows": [
+            [
+              "1/2",
+              "Pembilang dan penyebut x 2",
+              "2/4"
+            ],
+            [
+              "2/3",
+              "Pembilang dan penyebut x 2",
+              "4/6"
+            ],
+            [
+              "3/4",
+              "Pembilang dan penyebut x 3",
+              "9/12"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Mana lebih besar: 2/3 atau 3/4?",
+          "text": "Samakan penyebut menjadi 12: 2/3 = 8/12 dan 3/4 = 9/12. Karena 9/12 lebih besar daripada 8/12, maka 3/4 lebih besar daripada 2/3."
+        },
+        "activity": "Gambar dua persegi panjang sama besar. Bagilah yang pertama menjadi dua dan yang kedua menjadi empat. Warnai 1/2 dan 2/4, lalu bandingkan luasnya."
+      },
+      {
+        "title": "Menjumlahkan dan mengurangi pecahan",
+        "body": "Jika penyebutnya sama, jumlahkan atau kurangkan pembilangnya dan pertahankan penyebutnya. Pada 1/5 + 2/5, kita menggabungkan satu dan dua bagian yang sama-sama berukuran seperlima, sehingga hasilnya 3/5.\n\nJika penyebutnya berbeda, samakan terlebih dahulu dengan pecahan senilai. Setelah menghitung, sederhanakan hasil jika memungkinkan.",
+        "example": {
+          "title": "Contoh bertahap: 1/2 + 1/4",
+          "text": "1. Ubah 1/2 menjadi 2/4.\n2. Jumlahkan: 2/4 + 1/4 = 3/4.\n3. Periksa dengan gambar empat bagian: dua bagian ditambah satu bagian menjadi tiga bagian."
+        },
+        "points": [
+          "3/4 - 1/4 = 2/4 = 1/2.",
+          "1/3 + 1/6 = 2/6 + 1/6 = 3/6 = 1/2.",
+          "Kesalahan umum: 1/2 + 1/4 bukan 2/6; penyebut tidak langsung dijumlahkan."
+        ],
+        "takeaway": "Samakan ukuran bagian sebelum menggabungkan jumlah bagian."
+      },
+      {
+        "title": "Latihan mandiri dan pembahasan",
+        "body": "Kerjakan latihan di buku catatan. Tuliskan langkahmu, bukan hanya hasil akhir. Gunakan gambar untuk satu soal yang menurutmu paling sulit. Setelah selesai, buka pembahasan dan bandingkan cara penyelesaiannya.",
+        "questions": [
+          {
+            "prompt": "Tuliskan dua pecahan yang senilai dengan 2/5.",
+            "answer": "Contoh: 4/10 dan 6/15. Keduanya diperoleh dengan mengalikan pembilang dan penyebut 2/5 masing-masing dengan 2 dan 3."
+          },
+          {
+            "prompt": "Hitung 1/3 + 1/4.",
+            "answer": "Gunakan penyebut 12: 1/3 = 4/12 dan 1/4 = 3/12. Hasilnya 7/12."
+          },
+          {
+            "prompt": "Dari 3/4 liter air, digunakan 1/2 liter. Berapa air yang tersisa?",
+            "answer": "1/2 = 2/4. Sisa air = 3/4 - 2/4 = 1/4 liter."
+          },
+          {
+            "prompt": "Satu resep membutuhkan 3/4 gelas tepung. Berapa untuk dua resep?",
+            "answer": "3/4 + 3/4 = 6/4 = 1 1/2 gelas tepung."
+          }
+        ],
+        "takeaway": "Jika hasilmu berbeda, periksa kesamaan penyebut dan satuan yang digunakan."
+      },
+      {
+        "title": "Proyek kecil: resep untuk kelompok",
+        "body": "Bayangkan kelasmu membuat minuman buah. Satu resep membutuhkan 1/2 liter air dan 1/4 liter sari buah. Kamu diminta menyiapkan dua resep. Buat daftar kebutuhan dan jelaskan caramu menghitung.\n\nTugas ini tidak mengharuskanmu membuat minuman sungguhan. Kamu dapat menggunakan gambar wadah atau tabel ukuran sebagai model.",
+        "table": {
+          "headers": [
+            "Bahan",
+            "Satu resep",
+            "Dua resep"
+          ],
+          "rows": [
+            [
+              "Air",
+              "1/2 liter",
+              "1 liter"
+            ],
+            [
+              "Sari buah",
+              "1/4 liter",
+              "1/2 liter"
+            ],
+            [
+              "Total cairan",
+              "3/4 liter",
+              "1 1/2 liter"
+            ]
+          ]
+        },
+        "activity": "Buat variasi resep versimu dengan dua bahan. Tentukan kebutuhan untuk satu dan dua resep. Minta teman memeriksa hitunganmu.",
+        "questions": [
+          {
+            "prompt": "Mengapa 1/2 liter air ditambah 1/4 liter sari buah menghasilkan 3/4 liter pada model ini?",
+            "answer": "Kedua ukuran memakai satuan liter. Setengah liter setara dengan 2/4 liter, sehingga 2/4 + 1/4 = 3/4 liter. Model mengasumsikan volume dapat dijumlahkan secara sederhana."
+          }
+        ],
+        "takeaway": "Saya dapat menjelaskan pecahan, menentukan pecahan senilai, dan menggunakan operasi pecahan dalam persoalan ukuran."
+      }
+    ],
+    "price": 55000
   },
   {
     "title": "Infografik Siklus Air",
-    "subject": "IPA", "level": "SMP", "topic": "Siklus Air", "type": "Poster Edukasi", "palette": "blue", "access": "Gratis",
+    "subject": "IPA",
+    "level": "SMP",
+    "topic": "Siklus Air",
+    "type": "Poster Edukasi",
+    "palette": "blue",
+    "access": "Gratis",
     "description": "Visual proses penguapan, kondensasi, presipitasi, dan infiltrasi.",
     "sections": [
-      {"title": "Konsep inti", "body": "Panas matahari menguapkan air dari permukaan bumi. Uap air berkondensasi menjadi awan, lalu turun sebagai hujan. Sebagian air meresap ke tanah dan sebagian mengalir kembali ke sungai atau laut."},
-      {"title": "Aktivitas", "body": "Buat diagram empat tahap siklus air dan beri panah sesuai arah perpindahan air. Tambahkan contoh peristiwa yang kamu lihat di lingkungan sekitar."},
-      {"title": "Refleksi", "body": "Bagaimana berkurangnya daerah resapan dapat memengaruhi aliran air setelah hujan deras?"}
-    ]
+      {
+        "title": "Air bergerak dalam siklus",
+        "body": "Panas matahari menguapkan air dari permukaan bumi. Uap air berkondensasi menjadi awan, lalu turun sebagai hujan. Sebagian air meresap ke tanah dan sebagian mengalir kembali ke sungai atau laut.",
+        "table": {
+          "headers": [
+            "Proses",
+            "Apa yang terjadi"
+          ],
+          "rows": [
+            [
+              "Evaporasi",
+              "Air cair berubah menjadi uap"
+            ],
+            [
+              "Kondensasi",
+              "Uap air membentuk titik air"
+            ],
+            [
+              "Presipitasi",
+              "Air jatuh dari atmosfer, misalnya hujan"
+            ],
+            [
+              "Infiltrasi",
+              "Air meresap ke dalam tanah"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Contoh di lingkungan kita",
+          "text": "Setelah hujan, sebagian air mengalir di permukaan menuju saluran dan sungai. Sebagian lainnya meresap ke tanah. Permukaan yang tertutup beton mengurangi area tempat air dapat meresap."
+        }
+      },
+      {
+        "title": "Aktivitas",
+        "body": "Buat diagram empat tahap siklus air dan beri panah sesuai arah perpindahan air. Tambahkan contoh peristiwa yang kamu lihat di lingkungan sekitar.",
+        "activity": "Gambar siklus air dengan panah. Tambahkan sebuah sekolah, saluran air, dan kebun untuk menunjukkan jalur air setelah hujan."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Bagaimana berkurangnya daerah resapan dapat memengaruhi aliran air setelah hujan deras?",
+        "questions": [
+          {
+            "prompt": "Proses apa yang berperan pada pembentukan awan?",
+            "answer": "Kondensasi: uap air berubah menjadi butiran air kecil; awan juga dapat mengandung kristal es."
+          },
+          {
+            "prompt": "Mengapa daerah resapan penting?",
+            "answer": "Daerah resapan membantu air masuk ke tanah dan dapat mengurangi aliran air di permukaan."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 0
   },
   {
     "title": "Kuis Literasi Teks Eksplanasi",
-    "subject": "Bahasa Indonesia", "level": "SMP", "topic": "Teks Eksplanasi", "type": "Kuis", "palette": "sage", "access": "Gratis",
+    "subject": "Bahasa Indonesia",
+    "level": "SMP",
+    "topic": "Teks Eksplanasi",
+    "type": "Kuis",
+    "palette": "sage",
+    "access": "Pay-per-download",
     "description": "Soal formatif untuk mengenali struktur dan hubungan sebab-akibat dalam teks eksplanasi.",
     "sections": [
-      {"title": "Konsep inti", "body": "Teks eksplanasi menjelaskan bagaimana atau mengapa suatu fenomena terjadi. Struktur umumnya terdiri atas pernyataan umum, deretan penjelas, dan interpretasi atau penutup."},
-      {"title": "Latihan", "body": "Baca paragraf tentang terjadinya hujan. Tandai kalimat yang menjelaskan penyebab dan akibat, lalu susun ulang menjadi urutan proses yang logis."},
-      {"title": "Refleksi", "body": "Apa perbedaan kalimat fakta dan opini dalam penjelasan suatu fenomena?"}
-    ]
+      {
+        "title": "Membaca teks eksplanasi",
+        "body": "Teks eksplanasi menjelaskan bagaimana atau mengapa suatu fenomena terjadi. Struktur umumnya terdiri atas pernyataan umum, deretan penjelas, dan interpretasi atau penutup.",
+        "example": {
+          "title": "Teks bacaan: bagaimana hujan terbentuk?",
+          "text": "Panas matahari membuat air di permukaan bumi menguap. Ketika udara yang mengandung uap air naik dan mendingin, uap air mengembun menjadi butiran kecil. Butiran berkumpul membentuk awan. Ketika butiran menjadi cukup besar, air jatuh sebagai hujan."
+        },
+        "points": [
+          "Pernyataan umum memperkenalkan fenomena yang dibahas.",
+          "Deretan penjelas memaparkan urutan proses atau hubungan sebab-akibat.",
+          "Kata karena, sehingga, dan kemudian membantu menunjukkan hubungan antargagasan."
+        ]
+      },
+      {
+        "title": "Latihan",
+        "body": "Baca paragraf tentang terjadinya hujan. Tandai kalimat yang menjelaskan penyebab dan akibat, lalu susun ulang menjadi urutan proses yang logis.",
+        "activity": "Tulis satu paragraf eksplanasi tentang fenomena yang kamu ketahui. Sertakan minimal satu hubungan sebab-akibat dan satu penanda urutan."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Apa perbedaan kalimat fakta dan opini dalam penjelasan suatu fenomena?",
+        "questions": [
+          {
+            "prompt": "Apa penyebab air di permukaan bumi menguap pada teks tersebut?",
+            "answer": "Energi panas matahari. Jawaban ini didukung oleh kalimat pertama bacaan."
+          },
+          {
+            "prompt": "Tuliskan urutan tiga proses yang dijelaskan dalam bacaan.",
+            "answer": "Penguapan, pengembunan/pembentukan awan, kemudian turunnya hujan."
+          },
+          {
+            "prompt": "Apakah kalimat Hujan adalah cuaca paling menyenangkan merupakan fakta atau opini?",
+            "answer": "Opini, karena penilaian paling menyenangkan bergantung pada pendapat seseorang."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 25000
   },
   {
     "title": "Slide Energi Terbarukan",
-    "subject": "IPA", "level": "SMA", "topic": "Energi Terbarukan", "type": "Slide Presentasi", "palette": "forest", "access": "Gratis",
+    "subject": "IPA",
+    "level": "SMA",
+    "topic": "Energi Terbarukan",
+    "type": "Slide Presentasi",
+    "palette": "forest",
+    "access": "Pay-per-download",
     "description": "Perbandingan sumber energi surya, angin, air, dan biomassa untuk diskusi kelas.",
     "sections": [
-      {"title": "Konsep inti", "body": "Energi terbarukan berasal dari sumber yang pulih secara alami dalam skala waktu manusia, seperti matahari, angin, air, dan biomassa. Setiap sumber mempunyai kelebihan serta keterbatasan lokasi dan teknologi."},
-      {"title": "Aktivitas", "body": "Bandingkan dua sumber energi untuk daerah tempat tinggalmu. Pertimbangkan ketersediaan sumber, biaya awal, dan dampak lingkungan."},
-      {"title": "Refleksi", "body": "Mengapa satu jenis energi terbarukan tidak selalu cocok untuk semua wilayah?"}
-    ]
+      {
+        "title": "Membandingkan sumber energi",
+        "body": "Energi terbarukan berasal dari sumber yang pulih secara alami dalam skala waktu manusia, seperti matahari, angin, air, dan biomassa. Setiap sumber mempunyai kelebihan serta keterbatasan lokasi dan teknologi.",
+        "table": {
+          "headers": [
+            "Sumber",
+            "Kelebihan",
+            "Hal yang dipertimbangkan"
+          ],
+          "rows": [
+            [
+              "Surya",
+              "Memanfaatkan sinar matahari",
+              "Keluaran dipengaruhi cuaca dan waktu"
+            ],
+            [
+              "Angin",
+              "Tidak memerlukan bahan bakar saat beroperasi",
+              "Memerlukan kondisi angin yang sesuai"
+            ],
+            [
+              "Air",
+              "Dapat menyediakan energi secara berkelanjutan",
+              "Debit air dan dampak ekosistem"
+            ],
+            [
+              "Biomassa",
+              "Memanfaatkan bahan organik",
+              "Ketersediaan bahan dan pengelolaan emisi"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Studi kasus sekolah",
+          "text": "Sekolah memiliki atap luas dengan sedikit bayangan. Panel surya menjadi salah satu pilihan yang dapat dipelajari. Sebelum memutuskan, sekolah perlu menilai kebutuhan listrik, kondisi atap, paparan matahari, biaya, dan perawatan."
+        }
+      },
+      {
+        "title": "Aktivitas",
+        "body": "Bandingkan dua sumber energi untuk daerah tempat tinggalmu. Pertimbangkan ketersediaan sumber, biaya awal, dan dampak lingkungan.",
+        "activity": "Buat tiga slide: kebutuhan energi daerahmu, perbandingan dua sumber, dan alasan pilihan. Nyatakan data yang masih perlu dikumpulkan."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Mengapa satu jenis energi terbarukan tidak selalu cocok untuk semua wilayah?",
+        "questions": [
+          {
+            "prompt": "Apakah energi terbarukan selalu tanpa dampak lingkungan?",
+            "answer": "Tidak. Pembuatan peralatan, penggunaan lahan, dan pengelolaan limbah tetap memiliki dampak yang perlu dipertimbangkan."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 35000
   },
   {
     "title": "LKPD Persamaan Linear Satu Variabel",
-    "subject": "Matematika", "level": "SMP", "topic": "Persamaan Linear", "type": "LKPD Interaktif", "palette": "clay", "access": "Gratis",
+    "subject": "Matematika",
+    "level": "SMP",
+    "topic": "Persamaan Linear",
+    "type": "LKPD Interaktif",
+    "palette": "clay",
+    "access": "Pay-per-download",
     "description": "Lembar kerja model timbangan untuk memahami persamaan linear satu variabel.",
     "sections": [
-      {"title": "Konsep inti", "body": "Persamaan linear satu variabel memiliki satu variabel berpangkat satu. Kedua ruas persamaan harus tetap seimbang: operasi yang dilakukan pada satu ruas juga dilakukan pada ruas lainnya."},
-      {"title": "Latihan", "body": "Selesaikan 2x + 5 = 17. Kurangi kedua ruas dengan 5, kemudian bagi kedua ruas dengan 2."},
-      {"title": "Pembahasan", "body": "2x = 12 sehingga x = 6. Periksa dengan substitusi: 2(6) + 5 = 17."}
-    ]
+      {
+        "title": "Persamaan sebagai timbangan",
+        "body": "Persamaan linear satu variabel memiliki satu variabel berpangkat satu. Kedua ruas persamaan harus tetap seimbang: operasi yang dilakukan pada satu ruas juga dilakukan pada ruas lainnya.",
+        "points": [
+          "Kedua ruas tanda sama dengan harus memiliki nilai yang sama.",
+          "Menambah atau mengurangi kedua ruas dengan bilangan yang sama menjaga keseimbangan.",
+          "Mengalikan atau membagi kedua ruas dengan bilangan bukan nol yang sama juga menjaga keseimbangan."
+        ],
+        "example": {
+          "title": "Contoh bertahap: 3x + 4 = 19",
+          "text": "Kurangi kedua ruas dengan 4: 3x = 15. Bagi kedua ruas dengan 3: x = 5. Periksa: 3(5) + 4 = 19. Karena ruas kiri sama dengan ruas kanan, solusi benar."
+        }
+      },
+      {
+        "title": "Latihan",
+        "body": "Selesaikan 2x + 5 = 17. Kurangi kedua ruas dengan 5, kemudian bagi kedua ruas dengan 2.",
+        "activity": "Gambarkan timbangan untuk satu persamaan. Coret atau tambahkan benda di kedua sisi dengan jumlah sama sampai nilai satu benda ditemukan."
+      },
+      {
+        "title": "Pembahasan",
+        "body": "2x = 12 sehingga x = 6. Periksa dengan substitusi: 2(6) + 5 = 17.",
+        "questions": [
+          {
+            "prompt": "Selesaikan 2x + 5 = 17.",
+            "answer": "Kurangi 5: 2x = 12. Bagi 2: x = 6. Pemeriksaan: 2(6) + 5 = 17."
+          },
+          {
+            "prompt": "Harga 3 buku sama adalah Rp18.000. Buat persamaan dan tentukan harga satu buku.",
+            "answer": "Misalkan harga buku x. Maka 3x = 18.000, sehingga x = 6.000. Harga satu buku Rp6.000."
+          },
+          {
+            "prompt": "Selesaikan 5x - 7 = 18.",
+            "answer": "Tambah 7 pada kedua ruas: 5x = 25. Bagi 5: x = 5."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 45000
   },
   {
     "title": "Poster Keamanan Digital untuk Pelajar",
-    "subject": "Informatika", "level": "SMP", "topic": "Keamanan Digital", "type": "Poster Edukasi", "palette": "mint", "access": "Gratis",
+    "subject": "Informatika",
+    "level": "SMP",
+    "topic": "Keamanan Digital",
+    "type": "Poster Edukasi",
+    "palette": "mint",
+    "access": "Pay-per-download",
     "description": "Ringkasan kebiasaan aman menjaga akun, data pribadi, dan komunikasi digital.",
     "sections": [
-      {"title": "Konsep inti", "body": "Data pribadi seperti kata sandi dan alamat rumah perlu dijaga. Kata sandi yang panjang dan unik membantu melindungi akun; verifikasi dua langkah memberi lapisan perlindungan tambahan."},
-      {"title": "Aktivitas", "body": "Tinjau contoh pesan yang meminta kode masuk akun. Diskusikan tanda bahaya dan langkah yang tepat sebelum mengeklik tautan."},
-      {"title": "Refleksi", "body": "Apa yang sebaiknya dilakukan jika tanpa sengaja membagikan kata sandi kepada orang lain?"}
-    ]
+      {
+        "title": "Kenali pesan yang mencurigakan",
+        "body": "Data pribadi seperti kata sandi dan alamat rumah perlu dijaga. Kata sandi yang panjang dan unik membantu melindungi akun; verifikasi dua langkah memberi lapisan perlindungan tambahan.",
+        "points": [
+          "Jangan membagikan kata sandi atau kode sekali pakai kepada orang lain.",
+          "Periksa alamat pengirim dan tujuan tautan sebelum membuka.",
+          "Buka layanan melalui aplikasi atau alamat resminya ketika menerima permintaan yang mencurigakan."
+        ],
+        "example": {
+          "title": "Contoh pesan untuk dianalisis",
+          "text": "Akunmu akan ditutup dalam 10 menit! Kirim kode masuk sekarang ke nomor ini. Pesan ini menciptakan rasa mendesak dan meminta kode rahasia. Jangan kirim kode; periksa keadaan akun melalui layanan resminya."
+        }
+      },
+      {
+        "title": "Aktivitas",
+        "body": "Tinjau contoh pesan yang meminta kode masuk akun. Diskusikan tanda bahaya dan langkah yang tepat sebelum mengeklik tautan.",
+        "activity": "Susun poster tiga langkah: berhenti, periksa, laporkan. Jelaskan tindakan konkret pada setiap langkah."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Apa yang sebaiknya dilakukan jika tanpa sengaja membagikan kata sandi kepada orang lain?",
+        "questions": [
+          {
+            "prompt": "Sebutkan dua tanda bahaya dari pesan contoh.",
+            "answer": "Ancaman penutupan dalam waktu singkat dan permintaan kode masuk. Keduanya patut dicurigai."
+          },
+          {
+            "prompt": "Apa langkah awal jika kata sandi sudah terlanjur dibagikan?",
+            "answer": "Ganti kata sandi melalui layanan resmi, periksa sesi/perangkat yang terhubung, dan aktifkan verifikasi dua langkah bila tersedia. Minta bantuan orang tepercaya bila diperlukan."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 25000
   },
   {
     "title": "Kuis Pancasila dan Kehidupan Sekolah",
-    "subject": "Pendidikan Pancasila", "level": "SMA", "topic": "Nilai Pancasila", "type": "Kuis", "palette": "gold", "access": "Gratis",
+    "subject": "Pendidikan Pancasila",
+    "level": "SMA",
+    "topic": "Nilai Pancasila",
+    "type": "Kuis",
+    "palette": "gold",
+    "access": "Pay-per-download",
     "description": "Studi kasus penerapan nilai Pancasila dalam kegiatan sekolah sehari-hari.",
     "sections": [
-      {"title": "Konsep inti", "body": "Nilai Pancasila dapat diwujudkan melalui penghormatan terhadap perbedaan, musyawarah, gotong royong, dan perlakuan adil kepada sesama."},
-      {"title": "Studi kasus", "body": "Kelompok kelas berbeda pendapat tentang kegiatan sosial. Tuliskan cara mengambil keputusan yang memberi ruang pada semua suara dan tetap mengutamakan kepentingan bersama."},
-      {"title": "Refleksi", "body": "Sebutkan satu tindakan kecil di sekolah yang menunjukkan semangat gotong royong."}
-    ]
+      {
+        "title": "Nilai Pancasila dalam tindakan",
+        "body": "Nilai Pancasila dapat diwujudkan melalui penghormatan terhadap perbedaan, musyawarah, gotong royong, dan perlakuan adil kepada sesama.",
+        "table": {
+          "headers": [
+            "Situasi",
+            "Contoh tindakan"
+          ],
+          "rows": [
+            [
+              "Teman berbeda keyakinan",
+              "Menghormati kegiatan ibadahnya"
+            ],
+            [
+              "Kerja kelompok",
+              "Membagi tugas secara adil"
+            ],
+            [
+              "Pemilihan kegiatan kelas",
+              "Mendengarkan pendapat dan bermusyawarah"
+            ],
+            [
+              "Kegiatan sosial",
+              "Bekerja sama membantu sesuai kemampuan"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Kasus untuk didiskusikan",
+          "text": "Kelas merencanakan kegiatan sosial. Sebagian siswa mengusulkan buku, sebagian lain alat tulis. Ketua kelas mencatat alasan tiap kelompok, membandingkan kebutuhan penerima, lalu mengajak kelas menyepakati pilihan berdasarkan kebutuhan tersebut."
+        }
+      },
+      {
+        "title": "Studi kasus",
+        "body": "Kelompok kelas berbeda pendapat tentang kegiatan sosial. Tuliskan cara mengambil keputusan yang memberi ruang pada semua suara dan tetap mengutamakan kepentingan bersama.",
+        "activity": "Tuliskan satu kesepakatan kelas yang dapat diterapkan selama sepekan. Tentukan cara menilai apakah kesepakatan itu dijalankan dengan adil."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Sebutkan satu tindakan kecil di sekolah yang menunjukkan semangat gotong royong.",
+        "questions": [
+          {
+            "prompt": "Mengapa mendengar pendapat minoritas penting dalam musyawarah?",
+            "answer": "Setiap anggota memiliki hak untuk didengar. Pendapat yang berbeda dapat memberikan informasi penting dan membantu keputusan yang lebih adil."
+          },
+          {
+            "prompt": "Apakah pembagian tugas adil harus selalu sama persis?",
+            "answer": "Tidak selalu. Pembagian dapat mempertimbangkan kemampuan, waktu, dan kebutuhan, selama disepakati dan tidak membebani sebagian anggota secara tidak wajar."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 30000
   },
   {
     "title": "Modul Dasar Desain Produk Digital",
-    "subject": "Informatika", "level": "SMK", "topic": "Desain Produk", "type": "Slide Presentasi", "palette": "blue", "access": "Gratis",
-    "description": "Pengenalan riset kebutuhan, sketsa antarmuka, dan uji coba sederhana.",
+    "subject": "Informatika",
+    "level": "SMK",
+    "topic": "Desain Produk",
+    "type": "Modul",
+    "palette": "blue",
+    "access": "Pay-per-download",
+    "description": "Modul proyek desain aplikasi perpustakaan: riset kebutuhan, alur pengguna, sketsa, uji kegunaan, dan refleksi dengan contoh hasil kerja.",
     "sections": [
-      {"title": "Konsep inti", "body": "Desain produk digital dimulai dari memahami kebutuhan pengguna. Sketsa membantu menguji gagasan sebelum tampilan akhir dibuat, dan umpan balik pengguna membantu menemukan masalah yang terlewat."},
-      {"title": "Proyek mini", "body": "Wawancarai dua teman tentang kesulitan mencari bahan belajar. Buat sketsa satu layar aplikasi, lalu minta mereka mencoba menjelaskan cara menggunakannya."},
-      {"title": "Refleksi", "body": "Perubahan apa yang paling penting setelah menerima masukan? Jelaskan dengan contoh dari uji coba."}
-    ]
+      {
+        "title": "Mulai dari masalah pengguna",
+        "body": "Produk digital yang berguna membantu seseorang menyelesaikan tugas. Sebelum menentukan warna dan tombol, cari tahu siapa penggunanya, tugas yang ingin diselesaikan, serta kesulitan yang dialami.\n\nProyek modul ini adalah merancang layar pencarian bahan belajar. Hasil akhirnya berupa sketsa atau prototipe sederhana yang dapat diuji oleh teman; kamu tidak harus menulis kode.",
+        "points": [
+          "Tujuan: merumuskan masalah pengguna, menggambar alur, membuat sketsa, dan memperbaikinya berdasarkan pengamatan.",
+          "Peralatan: kertas dan pena, atau aplikasi desain yang tersedia.",
+          "Waktu yang disarankan: tiga pertemuan, masing-masing 40 menit."
+        ],
+        "example": {
+          "title": "Rumusan masalah yang jelas",
+          "text": "Siswa kelas X kesulitan menemukan modul sesuai mata pelajaran karena daftar materi hanya diurutkan berdasarkan tanggal. Mereka membutuhkan pencarian judul dan filter mata pelajaran."
+        },
+        "takeaway": "Masalah yang spesifik membantu kita memilih fitur yang tepat."
+      },
+      {
+        "title": "Riset singkat dan alur pengguna",
+        "body": "Wawancarai dua teman tentang pengalaman terakhir mereka mencari bahan belajar. Tanyakan apa yang benar-benar terjadi, bukan hanya apakah mereka menyukai idemu. Catat tugas, hambatan, dan cara yang saat ini mereka gunakan.\n\nBuat alur utama dari awal hingga tujuan tercapai. Alur yang singkat memudahkan pengujian dan membantu tim menemukan langkah yang tidak perlu.",
+        "table": {
+          "headers": [
+            "Pertanyaan",
+            "Informasi yang dicari"
+          ],
+          "rows": [
+            [
+              "Terakhir mencari materi apa?",
+              "Konteks tugas"
+            ],
+            [
+              "Di bagian mana kamu kesulitan?",
+              "Hambatan nyata"
+            ],
+            [
+              "Bagaimana kamu mengatasinya?",
+              "Cara yang sudah dipakai"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Contoh alur",
+          "text": "Buka katalog > pilih mata pelajaran > baca judul dan ringkasan > buka contoh isi > simpan materi yang sesuai."
+        },
+        "activity": "Tulis tiga temuan dari wawancara. Pilih satu masalah utama dan gambarkan alur lima langkah untuk menyelesaikannya."
+      },
+      {
+        "title": "Sketsa layar dan konsistensi tampilan",
+        "body": "Sketsa awal menata informasi dan tindakan utama. Gunakan kotak untuk kartu materi, garis untuk teks, dan label yang jelas untuk tombol. Tentukan informasi paling penting agar pengguna tidak perlu menebak.\n\nKomponen dengan fungsi sama sebaiknya memiliki bentuk, warna, dan label yang sama. Contohnya, tombol Baca materi menggunakan gaya yang sama pada semua kartu. Warna berbeda dipakai ketika maknanya juga berbeda.",
+        "points": [
+          "Judul halaman menjelaskan lokasi pengguna.",
+          "Kolom pencarian diberi label dan contoh kata kunci.",
+          "Kartu menampilkan judul, jenjang, mata pelajaran, serta contoh isi.",
+          "Tombol utama mudah dibedakan dari tindakan sekunder."
+        ],
+        "example": {
+          "title": "Contoh keputusan desain",
+          "text": "Gunakan satu keluarga font. Tetapkan tiga ukuran utama: judul, teks isi, dan keterangan. Pilih satu warna utama untuk tombol, lalu gunakan gaya tersebut di semua layar."
+        },
+        "activity": "Buat sketsa halaman katalog dan detail. Lingkari komponen yang berulang dan pastikan gaya keduanya sama."
+      },
+      {
+        "title": "Uji kegunaan dan perbaikan",
+        "body": "Minta teman mencoba satu tugas tanpa petunjuk tambahan, misalnya menemukan modul pecahan untuk SMP dan membuka contoh isinya. Amati tindakan dan ucapan mereka. Jangan langsung menjelaskan letak tombol ketika mereka mengalami kesulitan.\n\nCatat bagian yang membingungkan, lalu perbaiki satu masalah terpenting. Uji kembali perubahan tersebut untuk melihat apakah pengguna lebih mudah menyelesaikan tugas.",
+        "table": {
+          "headers": [
+            "Pengamatan",
+            "Dugaan masalah",
+            "Perbaikan"
+          ],
+          "rows": [
+            [
+              "Pengguna melewatkan filter",
+              "Label tidak jelas",
+              "Ubah menjadi Pilih mata pelajaran"
+            ],
+            [
+              "Pengguna mengira cover bisa dibaca",
+              "Tindakan kurang terlihat",
+              "Tambahkan tombol Baca contoh isi"
+            ],
+            [
+              "Teks sulit dibaca di ponsel",
+              "Ukuran terlalu kecil",
+              "Perbesar teks dan jarak baris"
+            ]
+          ]
+        },
+        "questions": [
+          {
+            "prompt": "Apakah komentar tampilannya bagus membuktikan semua tugas mudah dilakukan?",
+            "answer": "Belum. Kesan visual berbeda dari keberhasilan menyelesaikan tugas. Amati apakah pengguna dapat mencapai tujuan dan di mana mereka mengalami hambatan."
+          },
+          {
+            "prompt": "Mengapa perbaikan perlu diuji kembali?",
+            "answer": "Karena dugaan solusi belum tentu menyelesaikan masalah. Pengujian ulang membantu memastikan perubahan bermanfaat."
+          }
+        ]
+      },
+      {
+        "title": "Presentasikan hasil proyek",
+        "body": "Susun hasil kerja menjadi cerita singkat: masalah, bukti dari pengguna, rancangan, hasil pengujian, dan perubahan yang dilakukan. Jelaskan hubungan antara temuan dan keputusan desainmu.\n\nKeberhasilan proyek dinilai dari kejelasan masalah dan proses perbaikannya, bukan semata-mata banyaknya layar atau rumitnya tampilan.",
+        "points": [
+          "Sertakan rumusan masalah dan dua temuan wawancara.",
+          "Tampilkan alur serta dua sketsa utama.",
+          "Catat satu masalah saat pengujian dan bukti perbaikannya.",
+          "Sebutkan keterbatasan dan rencana pengujian berikutnya."
+        ],
+        "activity": "Presentasikan hasil selama tiga menit. Minta seorang teman menyebutkan masalah utama dan alasan perubahan desain. Jika ia belum memahami, perjelas ceritamu.",
+        "questions": [
+          {
+            "prompt": "Apa yang perlu dijelaskan jika perubahan desain belum sempat diuji?",
+            "answer": "Nyatakan bahwa perubahan tersebut masih berupa usulan. Jelaskan tugas dan pengamatan yang akan digunakan untuk mengujinya."
+          }
+        ],
+        "takeaway": "Desain yang baik menghubungkan kebutuhan pengguna, tampilan yang konsisten, dan perbaikan berdasarkan bukti."
+      }
+    ],
+    "price": 70000
   },
   {
     "title": "LKPD Pengelolaan Sampah Sekolah",
-    "subject": "Projek IPAS", "level": "SMK", "topic": "Pengelolaan Sampah", "type": "LKPD Interaktif", "palette": "sage", "access": "Gratis",
+    "subject": "Projek IPAS",
+    "level": "SMK",
+    "topic": "Pengelolaan Sampah",
+    "type": "LKPD Interaktif",
+    "palette": "sage",
+    "access": "Pay-per-download",
     "description": "Proyek pengamatan jenis sampah dan rancangan solusi sederhana di lingkungan sekolah.",
     "sections": [
-      {"title": "Konsep inti", "body": "Sampah dapat dikelompokkan berdasarkan bahan dan cara pengolahannya. Mengurangi sampah dari sumbernya sering lebih efektif daripada hanya memilah setelah sampah terbentuk."},
-      {"title": "Aktivitas proyek", "body": "Amati tempat sampah di sekolah selama dua hari. Catat jenis yang paling sering ditemukan, lalu rancang satu tindakan pencegahan yang dapat diuji selama sepekan."},
-      {"title": "Refleksi", "body": "Indikator apa yang menunjukkan bahwa tindakan kelompokmu berhasil mengurangi sampah?"}
-    ]
+      {
+        "title": "Mengurangi sampah dari sumbernya",
+        "body": "Sampah dapat dikelompokkan berdasarkan bahan dan cara pengolahannya. Mengurangi sampah dari sumbernya sering lebih efektif daripada hanya memilah setelah sampah terbentuk.",
+        "table": {
+          "headers": [
+            "Bahan",
+            "Contoh",
+            "Tindakan awal"
+          ],
+          "rows": [
+            [
+              "Organik",
+              "Sisa makanan",
+              "Kurangi sisa; kelola dengan pendampingan"
+            ],
+            [
+              "Kertas",
+              "Lembar cetak satu sisi",
+              "Gunakan sisi kosong"
+            ],
+            [
+              "Plastik kemasan",
+              "Bungkus sekali pakai",
+              "Pilih wadah guna ulang"
+            ],
+            [
+              "Limbah khusus",
+              "Baterai bekas",
+              "Pisahkan dan serahkan ke pengelola yang sesuai"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Membaca data pengamatan",
+          "text": "Pada Senin ditemukan 40 gelas sekali pakai, sedangkan setelah kampanye botol guna ulang ditemukan 25 gelas. Penurunan jumlahnya 15 gelas. Bandingkan hari dengan jumlah pengunjung yang serupa agar kesimpulan lebih adil."
+        }
+      },
+      {
+        "title": "Aktivitas proyek",
+        "body": "Amati tempat sampah di sekolah selama dua hari. Catat jenis yang paling sering ditemukan, lalu rancang satu tindakan pencegahan yang dapat diuji selama sepekan.",
+        "activity": "Amati dari jarak aman tanpa menyentuh sampah berbahaya. Catat jenis, jumlah, dan jumlah pengguna selama dua hari; usulkan satu pencegahan yang dapat diuji."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Indikator apa yang menunjukkan bahwa tindakan kelompokmu berhasil mengurangi sampah?",
+        "questions": [
+          {
+            "prompt": "Berapa persentase penurunan dari 40 menjadi 25 gelas?",
+            "answer": "Penurunan = 15/40 x 100% = 37,5%."
+          },
+          {
+            "prompt": "Mengapa jumlah siswa hadir perlu dicatat?",
+            "answer": "Jumlah pengguna memengaruhi sampah yang dihasilkan. Tanpa data tersebut, penurunan sampah mungkin hanya karena lebih sedikit siswa hadir."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 50000
   },
   {
     "title": "Poster Peta dan Keragaman Indonesia",
-    "subject": "Geografi", "level": "SMA", "topic": "Keragaman Indonesia", "type": "Poster Edukasi", "palette": "clay", "access": "Gratis",
+    "subject": "Geografi",
+    "level": "SMA",
+    "topic": "Keragaman Indonesia",
+    "type": "Poster Edukasi",
+    "palette": "clay",
+    "access": "Pay-per-download",
     "description": "Peta konsep keragaman bentang alam dan kaitannya dengan aktivitas masyarakat.",
     "sections": [
-      {"title": "Konsep inti", "body": "Indonesia memiliki bentang alam yang beragam, antara lain pegunungan, dataran rendah, pesisir, dan kepulauan. Kondisi fisik wilayah memengaruhi pilihan mata pencaharian dan pola permukiman, meski bukan satu-satunya faktor."},
-      {"title": "Aktivitas", "body": "Pilih dua daerah dengan bentang alam berbeda. Bandingkan aktivitas ekonomi yang umum dan sebutkan faktor lain selain alam yang memengaruhinya."},
-      {"title": "Refleksi", "body": "Bagaimana akses transportasi dapat mengubah hubungan antara wilayah dan kegiatan ekonomi?"}
-    ]
+      {
+        "title": "Bentang alam dan kegiatan masyarakat",
+        "body": "Indonesia memiliki bentang alam yang beragam, antara lain pegunungan, dataran rendah, pesisir, dan kepulauan. Kondisi fisik wilayah memengaruhi pilihan mata pencaharian dan pola permukiman, meski bukan satu-satunya faktor.",
+        "table": {
+          "headers": [
+            "Bentang alam",
+            "Contoh kegiatan",
+            "Faktor lain"
+          ],
+          "rows": [
+            [
+              "Pesisir",
+              "Perikanan dan perdagangan",
+              "Pelabuhan, pasar, dan teknologi"
+            ],
+            [
+              "Dataran rendah",
+              "Permukiman dan pertanian",
+              "Akses air dan transportasi"
+            ],
+            [
+              "Pegunungan",
+              "Perkebunan dan wisata",
+              "Iklim, keterampilan, dan infrastruktur"
+            ]
+          ]
+        },
+        "example": {
+          "title": "Membaca hubungan tanpa menyamaratakan",
+          "text": "Daerah pesisir dapat mendukung perikanan, tetapi tidak semua penduduknya bekerja sebagai nelayan. Pendidikan, akses pasar, teknologi, dan pilihan individu ikut memengaruhi pekerjaan."
+        }
+      },
+      {
+        "title": "Aktivitas",
+        "body": "Pilih dua daerah dengan bentang alam berbeda. Bandingkan aktivitas ekonomi yang umum dan sebutkan faktor lain selain alam yang memengaruhinya.",
+        "activity": "Pilih dua wilayah Indonesia. Buat tabel bentang alam, kegiatan ekonomi, dan dua faktor nonalam. Hindari menyimpulkan bahwa seluruh penduduk memiliki pekerjaan yang sama."
+      },
+      {
+        "title": "Refleksi",
+        "body": "Bagaimana akses transportasi dapat mengubah hubungan antara wilayah dan kegiatan ekonomi?",
+        "questions": [
+          {
+            "prompt": "Mengapa bentang alam bukan satu-satunya penentu pekerjaan masyarakat?",
+            "answer": "Kegiatan ekonomi juga dipengaruhi infrastruktur, pendidikan, teknologi, kebijakan, pasar, dan pilihan individu."
+          },
+          {
+            "prompt": "Bagaimana jalan baru dapat memengaruhi ekonomi daerah pegunungan?",
+            "answer": "Jalan dapat memudahkan distribusi hasil pertanian dan akses wisata. Dampak sebenarnya bergantung pada kondisi serta pengelolaan daerah."
+          }
+        ],
+        "takeaway": "Jelaskan kembali konsep dengan bahasamu sendiri dan gunakan contoh dari kegiatan yang baru dikerjakan."
+      }
+    ],
+    "price": 25000
   }
 ]

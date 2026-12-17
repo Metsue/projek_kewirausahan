@@ -1,5 +1,7 @@
 import { FormEvent, ReactNode, useEffect, useMemo, useState } from "react";
 import { api, CurrentUser } from "./api";
+import CoverArtwork from "./CoverArtwork";
+import MaterialReader, { LessonPage, type LearningSection } from "./MaterialReader";
 
 type Page =
   | "home"
@@ -45,7 +47,7 @@ type Status =
   | "Memerlukan Revisi"
   | "Disetujui"
   | "Ditolak";
-type MediaType = "LKPD Interaktif" | "Slide Presentasi" | "Kuis" | "Poster Edukasi" | "Lainnya";
+type MediaType = "Modul" | "LKPD Interaktif" | "Slide Presentasi" | "Kuis" | "Poster Edukasi" | "Lainnya";
 type AccessType = "Gratis" | "Pay-per-download";
 
 type Product = {
@@ -78,7 +80,9 @@ type Product = {
   license: string;
   adminNote?: string;
   creatorName?: string;
-  learningContent?: { title: string; body: string }[];
+  learningContent?: LearningSection[];
+  sampleOnly?: boolean;
+  totalSections?: number;
 };
 
 type FormData = {
@@ -170,7 +174,7 @@ const emptyForm: FormData = {
   previewPath: "",
   editable: false,
   access: "Pay-per-download",
-  price: 15000,
+  price: 25000,
   license: "",
   ownership: false,
   attribution: false,
@@ -190,7 +194,7 @@ const initialProducts: Product[] = [
     type: "LKPD Interaktif",
     format: "DOCX, PDF",
     access: "Pay-per-download",
-    price: 15000,
+    price: 35000,
     status: "Disetujui",
     submitted: "10 Mei 2025",
     published: true,
@@ -220,7 +224,7 @@ const initialProducts: Product[] = [
     type: "Slide Presentasi",
     format: "PPTX",
     access: "Pay-per-download",
-    price: 18000,
+    price: 30000,
     status: "Menunggu Kurasi",
     submitted: "19 Mei 2025",
     published: false,
@@ -247,8 +251,8 @@ const initialProducts: Product[] = [
     topic: "Aljabar",
     type: "Kuis",
     format: "PPTX, PDF",
-    access: "Gratis",
-    price: 0,
+    access: "Pay-per-download",
+    price: 25000,
     status: "Memerlukan Revisi",
     submitted: "17 Mei 2025",
     published: false,
@@ -277,8 +281,8 @@ const initialProducts: Product[] = [
     topic: "Perubahan Iklim",
     type: "Poster Edukasi",
     format: "PDF, PNG",
-    access: "Pay-per-download",
-    price: 10000,
+    access: "Gratis",
+    price: 0,
     status: "Disetujui",
     submitted: "2 Mei 2025",
     published: true,
@@ -306,7 +310,7 @@ const initialProducts: Product[] = [
     type: "LKPD Interaktif",
     format: "DOCX, PDF",
     access: "Pay-per-download",
-    price: 20000,
+    price: 40000,
     status: "Draft",
     submitted: "Belum diajukan",
     published: false,
@@ -333,7 +337,7 @@ const initialProducts: Product[] = [
     type: "Slide Presentasi",
     format: "PPTX",
     access: "Pay-per-download",
-    price: 12000,
+    price: 30000,
     status: "Ditolak",
     submitted: "24 Apr 2025",
     published: false,
@@ -404,16 +408,16 @@ const initialSales: Sale[] = [
     product: "LKPD Interaktif Sistem Pencernaan",
     date: "20 Mei 2025",
     dateGroup: "Mei 2025",
-    price: 15000,
+    price: 35000,
     status: "Selesai",
   },
   {
     id: "TRX-250519-1071",
-    productId: 4,
-    product: "Poster Edukasi Perubahan Iklim",
+    productId: 11,
+    product: "LKPD Persamaan Linear Satu Variabel",
     date: "19 Mei 2025",
     dateGroup: "Mei 2025",
-    price: 10000,
+    price: 45000,
     status: "Selesai",
   },
   {
@@ -422,7 +426,7 @@ const initialSales: Sale[] = [
     product: "LKPD Interaktif Sistem Pencernaan",
     date: "18 Mei 2025",
     dateGroup: "Mei 2025",
-    price: 15000,
+    price: 35000,
     status: "Selesai",
   },
   {
@@ -431,25 +435,25 @@ const initialSales: Sale[] = [
     product: "LKPD Interaktif Sistem Pencernaan",
     date: "16 Mei 2025",
     dateGroup: "Mei 2025",
-    price: 15000,
+    price: 35000,
     status: "Selesai",
   },
   {
     id: "TRX-250515-1019",
-    productId: 4,
-    product: "Poster Edukasi Perubahan Iklim",
+    productId: 11,
+    product: "LKPD Persamaan Linear Satu Variabel",
     date: "15 Mei 2025",
     dateGroup: "Mei 2025",
-    price: 10000,
+    price: 45000,
     status: "Diproses",
   },
   {
     id: "TRX-250429-0872",
-    productId: 4,
-    product: "Poster Edukasi Perubahan Iklim",
+    productId: 11,
+    product: "LKPD Persamaan Linear Satu Variabel",
     date: "29 Apr 2025",
     dateGroup: "April 2025",
-    price: 10000,
+    price: 45000,
     status: "Selesai",
   },
   {
@@ -458,7 +462,7 @@ const initialSales: Sale[] = [
     product: "LKPD Interaktif Sistem Pencernaan",
     date: "25 Apr 2025",
     dateGroup: "April 2025",
-    price: 15000,
+    price: 35000,
     status: "Dibatalkan",
   },
 ];
@@ -888,8 +892,8 @@ function App() {
       return "Lengkapi seluruh informasi, pembelajaran, file, preview, dan lisensi.";
     }
     if (!form.editable) return "Konfirmasi bahwa format utama dapat diedit.";
-    if (form.access === "Pay-per-download" && (form.price < 5000 || form.price > 25000)) {
-      return "Harga Pay-per-download harus antara Rp5.000 dan Rp25.000.";
+    if (form.access === "Pay-per-download" && (form.price < 25000 || form.price > 70000)) {
+      return "Harga Pay-per-download harus antara Rp25.000 dan Rp70.000.";
     }
     if (![form.ownership, form.attribution, form.copyright, form.terms].every(Boolean)) {
       return "Semua pernyataan hak cipta dan lisensi wajib disetujui.";
@@ -1781,19 +1785,19 @@ function MarketplaceCatalog({
             placeholder="Cari judul, mata pelajaran, atau topik..."
           />
         </label>
-        <select value={level} onChange={(event) => setLevel(event.target.value)}>
+        <select aria-label="Filter jenjang pendidikan" value={level} onChange={(event) => setLevel(event.target.value)}>
           {["Semua Jenjang", "SMP", "SMA", "SMK"].map((item) => (
             <option key={item}>{item}</option>
           ))}
         </select>
-        <select value={type} onChange={(event) => setType(event.target.value)}>
-          {["Semua Media", "LKPD Interaktif", "Slide Presentasi", "Kuis", "Poster Edukasi"].map(
+        <select aria-label="Filter jenis materi" value={type} onChange={(event) => setType(event.target.value)}>
+          {["Semua Media", "Modul", "LKPD Interaktif", "Slide Presentasi", "Kuis", "Poster Edukasi"].map(
             (item) => (
               <option key={item}>{item}</option>
             ),
           )}
         </select>
-        <select value={sort} onChange={(event) => setSort(event.target.value)}>
+        <select aria-label="Urutan katalog" value={sort} onChange={(event) => setSort(event.target.value)}>
           {["Terbaru", "Terpopuler", "Harga Terendah"].map((item) => (
             <option key={item}>{item}</option>
           ))}
@@ -1834,6 +1838,19 @@ function MarketplaceCatalog({
   );
 }
 
+function MaterialPreview({ product }: { product: Product }) {
+  const hasContent = Boolean(product.learningContent?.length);
+  const [showContent, setShowContent] = useState(false);
+  return (
+    <div className="product-preview">
+      {hasContent && <div className="preview-switch" aria-label={`Tampilan ${product.title}`}><button type="button" aria-pressed={!showContent} onClick={() => setShowContent(false)}>Sampul</button><button type="button" aria-pressed={showContent} onClick={() => setShowContent(true)}>Contoh isi</button></div>}
+      <div className={`product-preview-stage${showContent && hasContent ? " shows-content" : ""}`}>
+        {showContent && product.learningContent?.length ? <LessonPage compact section={product.learningContent[0]} subject={product.subject} level={product.level} page={1} total={product.learningContent.length} /> : <ProductCover product={product} />}
+      </div>
+    </div>
+  );
+}
+
 function MarketCard({
   product,
   open,
@@ -1848,8 +1865,7 @@ function MarketCard({
   return (
     <article className="market-card">
       <div className="market-cover">
-        <ProductCover product={product} />
-        {product.editable ? <span className="editable-label"><Icon name="edit" size={12} /> Editable</span> : null}
+        <MaterialPreview key={product.id} product={product} />
         {toggleFavorite && (
           <button
             className={favorite ? "favorite active" : "favorite"}
@@ -1870,10 +1886,11 @@ function MarketCard({
         <p>
           {product.creatorName ?? "Kreator EduKit"} • {product.type}
         </p>
+        <div className="material-availability"><Icon name="book" size={15} /><span>{product.learningContent?.length ? product.sampleOnly ? `1 contoh isi dari ${product.totalSections} bagian` : `${product.learningContent.length} bagian isi bisa dibaca` : "Pratinjau isi belum tersedia"}</span></div>
         <div className="market-card-foot">
           <strong>{rupiah(product.price)}</strong>
           <button onClick={open}>
-            Lihat detail <Icon name="arrow" size={13} />
+            {product.learningContent?.length ? product.sampleOnly ? "Lihat contoh isi" : "Baca materi" : "Lihat detail"} <Icon name="arrow" size={15} />
           </button>
         </div>
       </div>
@@ -1900,9 +1917,6 @@ function MarketplaceDetail({
   obtained?: boolean;
   review?: () => void;
 }) {
-  const [preview, setPreview] = useState(1);
-  const previewCount = 1 + (product.learningContent?.length ?? 0);
-  const currentSection = preview > 1 ? product.learningContent?.[preview - 2] : null;
   return (
     <section className="market-page detail-market">
       <button className="back-link" onClick={back}>
@@ -1910,13 +1924,8 @@ function MarketplaceDetail({
       </button>
       <div className="detail-hero">
         <div className="detail-preview">
-          {currentSection ? <article className="detail-preview-page"><span>{product.subject} / {product.level}</span><h2>{currentSection.title}</h2><p>{currentSection.body}</p><small>EduKit Banua</small></article> : <ProductCover product={product} />}
-          {previewCount > 1 ? <div className="preview-pagination">
-            <button aria-label="Halaman sebelumnya" disabled={preview === 1} onClick={() => setPreview(Math.max(1, preview - 1))}>‹</button>
-            <span>Pratinjau {preview} dari {previewCount}</span>
-            <button aria-label="Halaman berikutnya" disabled={preview === previewCount} onClick={() => setPreview(Math.min(previewCount, preview + 1))}>›</button>
-          </div> : null}
-          <small>Materi contoh dapat dibaca di bawah. Berkas lengkap tersedia setelah akses sah.</small>
+          <MaterialPreview key={product.id} product={product} />
+          {product.learningContent?.length ? <button className="button secondary" onClick={() => document.getElementById("material-reader")?.scrollIntoView({ behavior: "smooth", block: "start" })}><Icon name="book" size={18} /> {product.sampleOnly ? "Lihat contoh isi" : "Baca isi & latihan"}</button> : <p>Pratinjau isi belum tersedia untuk produk ini.</p>}
         </div>
         <div className="detail-copy">
           <div className="market-tags">
@@ -1942,7 +1951,7 @@ function MarketplaceDetail({
               verified
             />
             <Meta label="Topik" value={product.topic} />
-            <Meta label="Jumlah halaman" value={`${product.pages} halaman`} />
+            <Meta label={product.learningContent?.length ? "Isi pembelajaran" : "Jumlah halaman"} value={product.learningContent?.length ? `${product.totalSections ?? product.learningContent.length} bagian` : `${product.pages} halaman`} />
           </div>
           <div className="license-note">
             <Icon name="shield" size={20} />
@@ -1972,6 +1981,7 @@ function MarketplaceDetail({
           </div>
         </div>
       </div>
+      {product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
       <div className="detail-sections">
         <article>
           <span className="overline">TUJUAN PEMBELAJARAN</span>
@@ -1987,12 +1997,6 @@ function MarketplaceDetail({
           <p>{product.tpack}</p>
         </article>
       </div>
-      {product.learningContent?.length ? (
-        <section className="lesson-preview" aria-label="Pratinjau isi materi">
-          <div className="lesson-preview-heading"><span className="overline">PRATINJAU ISI</span><h2>Buka gambaran materi sebelum memilih</h2><p>Konten contoh dari materi ini dapat dibaca langsung di EduKit Banua.</p></div>
-          <div className="lesson-preview-grid">{product.learningContent.map((section, index) => <article key={section.title}><span>0{index + 1}</span><h3>{section.title}</h3><p>{section.body}</p></article>)}</div>
-        </section>
-      ) : null}
       {review && (
         <div className="review-summary">
           <div>
@@ -2842,7 +2846,7 @@ function CurationDetail({
             <ProductCover product={product} />
             <p>
               <Icon name="file" size={15} /> {product.mainFile} • {product.mainSize} •{" "}
-              {product.pages} halaman
+              {product.learningContent?.length ? `${product.learningContent.length} bagian materi` : `${product.pages} halaman`}
             </p>
           </section>
           {groups.map(([group, items], index) => (
@@ -3476,10 +3480,11 @@ function Landing({
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
   const categories = [
-    ["01", "LKPD Interaktif", "Aktivitas terarah yang mudah disesuaikan."],
-    ["02", "Slide Presentasi", "Visual pembelajaran siap digunakan di kelas."],
-    ["03", "Kuis", "Evaluasi formatif yang lebih menyenangkan."],
-    ["04", "Poster Edukasi", "Ringkasan konsep yang kuat dan berkesan."],
+    ["01", "Modul", "Konsep, contoh soal, dan latihan bertahap."],
+    ["02", "LKPD Interaktif", "Aktivitas terarah yang mudah disesuaikan."],
+    ["03", "Slide Presentasi", "Visual pembelajaran siap digunakan di kelas."],
+    ["04", "Kuis", "Evaluasi formatif yang lebih menyenangkan."],
+    ["05", "Poster Edukasi", "Ringkasan konsep yang kuat dan berkesan."],
   ];
   return (
     <main className="public-site">
@@ -3546,12 +3551,12 @@ function Landing({
                 <i />
                 <i />
               </div>
-              <small>24 halaman • Editable</small>
+              <small>Konsep, aktivitas & refleksi</small>
             </div>
             <div className="landing-sheet landing-side">
               <span>KUIS INTERAKTIF</span>
-              <strong>10</strong>
-              <small>soal siap pakai</small>
+              <strong>ABC</strong>
+              <small>latihan & pembahasan</small>
             </div>
             <div className="landing-float float-editable">
               <Icon name="edit" size={16} />
@@ -3574,7 +3579,7 @@ function Landing({
       <section className="public-proof public-section" aria-label="Jelajahi koleksi EduKit Banua">
         <div><strong>{published.length}+</strong><span>materi siap dijelajahi</span></div>
         <div><strong>3</strong><span>jenjang pendidikan</span></div>
-        <div><strong>4</strong><span>format pembelajaran</span></div>
+        <div><strong>{new Set(published.map((product) => product.type)).size}</strong><span>jenis materi pembelajaran</span></div>
         <div><strong>1</strong><span>ruang berkarya bersama</span></div>
       </section>
 
@@ -3607,53 +3612,16 @@ function Landing({
             title="Materi unggulan untuk pembelajaran bermakna"
             text="Contoh karya pendidik yang telah melewati proses kurasi EduKit Banua."
           />
-          <div className="landing-products">
-            {published
-              .slice(0, 4)
-              .map((product) => (
-                <article key={product.id}>
-                  <ProductCover product={product} />
-                  <div>
-                    <div className="landing-product-tags">
-                      <span>{product.level}</span>
-                      <span>{product.subject}</span>
-                    </div>
-                    <h3>{product.title}</h3>
-                    <p>{product.subject} • {product.level}</p>
-                    <div>
-                      <strong>{rupiah(product.price)}</strong>
-                      <span>
-                        <Icon name="check" size={12} /> Editable
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            <article className="landing-product-teaser">
-              <span>
-                <Icon name="plus" size={23} />
-              </span>
-              <h3>Lebih banyak karya sedang dikurasi</h3>
-              <p>Setiap materi diperiksa sebelum hadir di katalog.</p>
-              <button onClick={() => chooseLogin("creator")}>
-                Bagikan karya Anda <Icon name="arrow" size={14} />
-              </button>
-            </article>
+          <div className="market-grid home-material-grid">
+            {[...published].sort((a, b) => Number(b.type === "Modul") - Number(a.type === "Modul")).slice(0, 4).map((product) => <MarketCard key={product.id} product={product} open={() => openProduct(product)} />)}
           </div>
         </div>
       </section>
 
       <section className="public-section latest-public">
         <PublicHeading eyebrow="Baru di EduKit" title="Materi terbaru, ide baru untuk kelas" text="Jelajahi pilihan terbaru dengan pratinjau isi sebelum Anda menyimpannya." />
-        <div className="latest-book-grid">
-          {[...published].sort((a, b) => b.id - a.id).slice(0, 5).map((product) => (
-            <button key={product.id} className="latest-book" onClick={() => openProduct(product)}>
-              <ProductCover product={product} />
-              <span>{product.level} • {product.subject}</span>
-              <strong>{product.title}</strong>
-              <small>{rupiah(product.price)}</small>
-            </button>
-          ))}
+        <div className="market-grid home-material-grid">
+          {[...published].sort((a, b) => b.id - a.id).slice(0, 4).map((product) => <MarketCard key={product.id} product={product} open={() => openProduct(product)} />)}
         </div>
         <button className="button secondary latest-more" onClick={goCatalog}>Lihat seluruh katalog <Icon name="arrow" size={16} /></button>
       </section>
@@ -4603,12 +4571,12 @@ function Dashboard({
             </span>
           </div>
           <div className="revenue-example">
-            <b>Contoh penjualan Rp15.000</b>
+            <b>Contoh penjualan Rp50.000</b>
             <span>
-              Kreator menerima <strong>Rp12.000</strong>
+              Kreator menerima <strong>Rp40.000</strong>
             </span>
             <span>
-              Komisi platform <strong>Rp3.000</strong>
+              Komisi platform <strong>Rp10.000</strong>
             </span>
           </div>
           <p>
@@ -4772,6 +4740,7 @@ function Products({
           setValue={setType}
           options={[
             "Semua Jenis",
+            "Modul",
             "LKPD Interaktif",
             "Slide Presentasi",
             "Kuis",
@@ -5109,9 +5078,15 @@ function ProductInfo({ form, setForm }: { form: FormData; setForm: (form: FormDa
           </span>
           <select
             value={form.type}
-            onChange={(event) => setForm({ ...form, type: event.target.value as MediaType })}
+            onChange={(event) => {
+              const type = event.target.value as MediaType;
+              setForm(type === "Modul" && form.access === "Gratis"
+                ? { ...form, type, access: "Pay-per-download", price: 25000 }
+                : { ...form, type });
+            }}
           >
             <option value="">Pilih jenis media</option>
+            <option>Modul</option>
             <option>LKPD Interaktif</option>
             <option>Slide Presentasi</option>
             <option>Kuis</option>
@@ -5367,6 +5342,7 @@ function PriceInfo({ form, setForm }: { form: FormData; setForm: (form: FormData
       <div className="access-options">
         <button
           className={form.access === "Gratis" ? "selected" : ""}
+          disabled={form.type === "Modul"}
           onClick={() => setForm({ ...form, access: "Gratis", price: 0 })}
         >
           <span>
@@ -5374,14 +5350,14 @@ function PriceInfo({ form, setForm }: { form: FormData; setForm: (form: FormData
           </span>
           <div>
             <h3>Gratis</h3>
-            <p>Tersedia tanpa biaya setelah produk disetujui.</p>
+            <p>{form.type === "Modul" ? "Modul menggunakan harga berbayar." : "Tersedia tanpa biaya setelah produk disetujui."}</p>
           </div>
           <i>{form.access === "Gratis" && <Icon name="check" size={13} />}</i>
         </button>
         <button
           className={form.access === "Pay-per-download" ? "selected" : ""}
           onClick={() =>
-            setForm({ ...form, access: "Pay-per-download", price: form.price || 15000 })
+            setForm({ ...form, access: "Pay-per-download", price: form.price >= 25000 && form.price <= 70000 ? form.price : 25000 })
           }
         >
           <span>
@@ -5389,7 +5365,7 @@ function PriceInfo({ form, setForm }: { form: FormData; setForm: (form: FormData
           </span>
           <div>
             <h3>Pay-per-download</h3>
-            <p>Harga satuan Rp5.000–Rp25.000 per unduhan.</p>
+            <p>Harga satuan Rp25.000–Rp70.000 per unduhan.</p>
           </div>
           <i>{form.access === "Pay-per-download" && <Icon name="check" size={13} />}</i>
         </button>
@@ -5414,14 +5390,14 @@ function PriceInfo({ form, setForm }: { form: FormData; setForm: (form: FormData
               <small>Rp</small>
               <input
                 type="number"
-                min={5000}
-                max={25000}
+                min={25000}
+                max={70000}
                 step={1000}
                 value={form.price}
                 onChange={(event) => setForm({ ...form, price: Number(event.target.value) })}
               />
             </div>
-            <em>Rentang yang diizinkan Rp5.000–Rp25.000</em>
+            <em>Rentang yang diizinkan Rp25.000–Rp70.000</em>
           </label>
           <div className="revenue-calc">
             <span className="overline">Estimasi per penjualan</span>
@@ -6229,17 +6205,17 @@ function Sales({ sales: items, products }: { sales: Sale[]; products: Product[] 
           </span>
           <div>
             <span className="overline">Contoh perhitungan</span>
-            <h3>Harga Produk Rp15.000</h3>
+            <h3>Harga Produk Rp50.000</h3>
           </div>
         </div>
         <div className="model-share">
           <span>
             <small>Kreator • 80%</small>
-            <b>Rp12.000</b>
+            <b>Rp40.000</b>
           </span>
           <span>
             <small>Platform • 20%</small>
-            <b>Rp3.000</b>
+            <b>Rp10.000</b>
           </span>
         </div>
         <p>
@@ -6498,17 +6474,14 @@ function ProductCover({
     <div
       className={`product-cover ${product.palette} ${tiny ? "tiny" : ""} ${small ? "small" : ""} ${large ? "large" : ""}`}
     >
-      <span>{product.type.toUpperCase()}</span>
+      <div className="cover-brand"><span className="cover-brand-mark">E</span><span>EDUKIT BANUA <b>•</b> KOLEKSI BELAJAR</span></div>
+      <span>{(small || tiny ? product.type.split(" ")[0] : product.type).toUpperCase()}</span>
       <strong>{product.topic || "Topik Materi"}</strong>
-      <div className="cover-graphic">
-        <i />
-        <i />
-        <i />
-      </div>
+      <div className="cover-art"><CoverArtwork title={product.title} topic={product.topic} /></div>
       <small>
-        {product.subject || "Mata Pelajaran"} • {product.level || "Jenjang"}
+        {product.subject || "Mata Pelajaran"} <span>•</span> {product.level || "Jenjang"}
       </small>
-      <em>EduKit Banua</em>
+      <em>Materi siap belajar</em>
     </div>
   );
 }
@@ -6665,9 +6638,9 @@ function validateStep(step: number, form: FormData) {
   if (
     step === 4 &&
     form.access === "Pay-per-download" &&
-    (form.price < 5000 || form.price > 25000)
+    (form.price < 25000 || form.price > 70000)
   ) {
-    return "Harga Pay-per-download harus antara Rp5.000 dan Rp25.000.";
+    return "Harga Pay-per-download harus antara Rp25.000 dan Rp70.000.";
   }
   return "";
 }

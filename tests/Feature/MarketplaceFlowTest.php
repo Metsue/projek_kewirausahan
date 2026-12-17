@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\EducationalContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -49,10 +50,11 @@ class MarketplaceFlowTest extends TestCase
         $otherCreator = User::factory()->create(['role' => 'creator']);
         $admin = User::factory()->create(['role' => 'admin', 'is_admin' => true]);
         $draft = $this->actingAs($creator)->postJson('/creator/products', [
-            'title' => 'LKPD Baru', 'level' => 'SMP', 'type' => 'LKPD Interaktif',
+            'title' => 'Modul Baru', 'level' => 'SMP', 'type' => 'Modul',
             'access' => 'Gratis', 'price' => 0, 'status' => 'Draft', 'editable' => false,
         ])->assertCreated()->json('product');
         $this->assertDatabaseHas('products', ['id' => $draft['id'], 'creator_id' => $creator->id, 'status' => 'Draft']);
+        $this->assertSame('Modul', $draft['type']);
 
         $this->actingAs($otherCreator)->putJson('/creator/products/'.$draft['id'], [
             'title' => 'Curi Produk', 'level' => 'SMP', 'type' => 'LKPD Interaktif',
@@ -125,6 +127,21 @@ class MarketplaceFlowTest extends TestCase
         $this->actingAs($user)->get('/products/'.$product->id.'/download')->assertForbidden();
     }
 
+    public function test_module_cannot_be_submitted_as_free(): void
+    {
+        $creator = User::factory()->create(['role' => 'creator']);
+
+        $this->actingAs($creator)->postJson('/creator/products', [
+            'title' => 'Modul Gratis',
+            'level' => 'SMP',
+            'type' => 'Modul',
+            'access' => 'Gratis',
+            'price' => 0,
+            'status' => 'Menunggu Kurasi',
+            'editable' => true,
+        ])->assertUnprocessable()->assertJsonValidationErrors('access');
+    }
+
     public function test_home_renders_the_react_application(): void
     {
         $response = $this->get('/');
@@ -144,12 +161,28 @@ class MarketplaceFlowTest extends TestCase
         $this->assertSame($firstCount, Product::query()->count());
 
         $product = Product::query()->where('title', 'Modul Pecahan dalam Kehidupan Sehari-hari')->firstOrFail();
-        $this->assertCount(3, $product->data['learningContent']);
+        $this->assertCount(5, $product->data['learningContent']);
+        $this->assertSame('Modul', $product->data['type']);
+        $this->assertSame('Pay-per-download', $product->data['access']);
+        $this->assertSame(55000, $product->data['price']);
         Storage::assertExists($product->data['mainPath']);
 
-        $this->getJson('/marketplace/data')
+        $catalog = Product::query()->where('status', 'Disetujui')->where('published', true)->get();
+        $this->assertCount(12, $catalog);
+        $this->assertCount(2, $catalog->filter(fn (Product $item): bool => $item->data['access'] === 'Gratis'));
+        $this->assertTrue($catalog->every(fn (Product $item): bool => $item->data['access'] === 'Gratis'
+            ? $item->data['price'] === 0
+            : $item->data['price'] >= 25000 && $item->data['price'] <= 70000));
+        $this->assertTrue($catalog->filter(fn (Product $item): bool => $item->data['type'] === 'Modul')
+            ->every(fn (Product $item): bool => $item->data['access'] === 'Pay-per-download'));
+
+        $response = $this->getJson('/marketplace/data')
             ->assertOk()
             ->assertJsonCount(12, 'products');
+        $publicModule = collect($response->json('products'))->firstWhere('title', $product->title);
+        $this->assertTrue($publicModule['sampleOnly']);
+        $this->assertCount(1, $publicModule['learningContent']);
+        $this->assertSame(5, $publicModule['totalSections']);
 
         $this->postJson('/auth/login', [
             'email' => 'admin@edukitbanua.test',
@@ -158,11 +191,63 @@ class MarketplaceFlowTest extends TestCase
         ])->assertOk()->assertJsonPath('user.role', 'admin');
 
         $user = User::query()->where('email', 'user@edukitbanua.id')->firstOrFail();
+        $freeProduct = Product::query()->where('title', 'Infografik Siklus Air')->firstOrFail();
         $this->actingAs($user)->putJson('/account/state', [
             'favorites' => [],
-            'library' => [$product->id],
+            'library' => [$product->id, $freeProduct->id],
             'premium' => false,
         ])->assertOk();
-        $this->get('/products/'.$product->id.'/download')->assertOk();
+        $this->get('/products/'.$product->id.'/download')->assertForbidden();
+        $response = $this->get('/products/'.$freeProduct->id.'/download')->assertOk()->assertDownload($freeProduct->data['mainFile']);
+        $this->assertStringContainsString('Infografik Siklus Air', $response->streamedContent());
+    }
+
+    public function test_demo_material_upgrade_replaces_old_content_and_download_together(): void
+    {
+        Storage::fake('local');
+        $creator = User::factory()->create(['email' => 'creator@edukitbanua.id', 'role' => 'creator']);
+        $product = Product::factory()->create([
+            'creator_id' => $creator->id,
+            'title' => 'Modul Pecahan dalam Kehidupan Sehari-hari',
+            'status' => 'Disetujui',
+            'published' => true,
+        ]);
+        $path = 'products/'.$creator->id.'/main/edukit-'.$product->id.'.html';
+        $product->update(['data' => array_merge($product->data, [
+            'mainPath' => $path,
+            'learningContent' => [['title' => 'Isi lama', 'body' => 'Ringkasan lama']],
+        ])]);
+        Storage::put($path, '<p>Ringkasan lama</p>');
+
+        $this->seed(EducationalContentSeeder::class);
+
+        $this->actingAs($creator)->getJson('/marketplace/data')->assertOk()->assertJsonFragment([
+            'prompt' => 'Hitung 1/3 + 1/4.',
+            'answer' => 'Gunakan penyebut 12: 1/3 = 4/12 dan 1/4 = 3/12. Hasilnya 7/12.',
+        ]);
+        $this->assertStringContainsString('Hasilnya 7/12.', Storage::get($path));
+    }
+
+    public function test_demo_material_upgrade_preserves_a_creators_uploaded_replacement(): void
+    {
+        Storage::fake('local');
+        $creator = User::factory()->create(['email' => 'creator@edukitbanua.id', 'role' => 'creator']);
+        $path = 'products/'.$creator->id.'/main/uploaded-module.pdf';
+        $details = [
+            'mainPath' => $path,
+            'format' => 'PDF',
+            'learningContent' => [['title' => 'Materi kreator', 'body' => 'Isi yang telah diperbarui kreator.']],
+        ];
+        $product = Product::factory()->create([
+            'creator_id' => $creator->id,
+            'title' => 'Modul Pecahan dalam Kehidupan Sehari-hari',
+            'data' => $details,
+        ]);
+        Storage::put($path, 'Original uploaded contents');
+
+        $this->seed(EducationalContentSeeder::class);
+
+        $this->assertSame($details, $product->fresh()->data);
+        $this->assertSame('Original uploaded contents', Storage::get($path));
     }
 }

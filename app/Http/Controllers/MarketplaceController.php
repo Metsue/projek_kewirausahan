@@ -34,7 +34,18 @@ class MarketplaceController extends Controller
 
         return response()->json([
             'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role] : null,
-            'products' => $products->map(fn (Product $product): array => $product->forMarketplace())->all(),
+            'products' => $products->map(function (Product $product) use ($user): array {
+                $details = $product->forMarketplace();
+                if (! in_array($user?->role, ['admin', 'creator'], true)
+                    && ($details['access'] ?? null) === 'Pay-per-download'
+                    && ! empty($details['learningContent'])) {
+                    $details['totalSections'] = count($details['learningContent']);
+                    $details['learningContent'] = array_slice($details['learningContent'], 0, 1);
+                    $details['sampleOnly'] = true;
+                }
+
+                return $details;
+            })->all(),
             'history' => $history,
             'sales' => $user?->role === 'creator'
                 && $user->email === 'creator@edukitbanua.id'

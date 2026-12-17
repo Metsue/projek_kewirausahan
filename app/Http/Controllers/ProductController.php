@@ -88,10 +88,10 @@ class ProductController extends Controller
             'level' => ['required', 'in:SMP,SMA,SMK'],
             'subject' => ['nullable', 'string', 'max:120'],
             'topic' => ['nullable', 'string', 'max:120'],
-            'type' => ['required', 'in:LKPD Interaktif,Slide Presentasi,Kuis,Poster Edukasi,Lainnya'],
+            'type' => ['required', 'in:Modul,LKPD Interaktif,Slide Presentasi,Kuis,Poster Edukasi,Lainnya'],
             'format' => ['nullable', 'string', 'max:80'],
             'access' => ['required', 'in:Gratis,Pay-per-download'],
-            'price' => ['required', 'integer', 'min:0', 'max:25000'],
+            'price' => ['required', 'integer', 'min:0', 'max:70000'],
             'status' => ['required', 'in:Draft,Menunggu Kurasi,Memerlukan Revisi'],
             'mainFile' => ['nullable', 'string', 'max:255'],
             'mainSize' => ['nullable', 'string', 'max:50'],
@@ -116,6 +116,14 @@ class ProductController extends Controller
             return;
         }
 
+        if ($data['type'] === 'Modul' && $data['access'] === 'Gratis') {
+            throw ValidationException::withMessages(['access' => 'Modul harus berbayar.']);
+        }
+
+        if ($data['access'] === 'Gratis' && $data['price'] !== 0) {
+            throw ValidationException::withMessages(['price' => 'Harga produk gratis harus Rp0.']);
+        }
+
         foreach (['description', 'subject', 'topic', 'objective', 'usage', 'curriculum', 'tpack', 'license', 'mainPath', 'previewPath'] as $field) {
             if (blank($data[$field] ?? null)) {
                 throw ValidationException::withMessages([$field => 'Lengkapi semua informasi dan unggah file sebelum mengajukan kurasi.']);
@@ -126,8 +134,8 @@ class ProductController extends Controller
             throw ValidationException::withMessages(['editable' => 'File utama harus dapat diedit.']);
         }
 
-        if ($data['access'] === 'Pay-per-download' && ($data['price'] < 5000 || $data['price'] > 25000)) {
-            throw ValidationException::withMessages(['price' => 'Harga harus antara Rp5.000 dan Rp25.000.']);
+        if ($data['access'] === 'Pay-per-download' && ($data['price'] < 25000 || $data['price'] > 70000)) {
+            throw ValidationException::withMessages(['price' => 'Harga harus antara Rp25.000 dan Rp70.000.']);
         }
 
         foreach (['mainPath' => 'main', 'previewPath' => 'preview'] as $field => $kind) {

@@ -6955,6 +6955,16 @@ button, input, select, textarea, a { -webkit-tap-highlight-color: transparent; }
 
 /* Reading workspace with a real table of contents and optional answer reveals. */
 .material-reader { margin: 48px 0; scroll-margin-top: 100px; }
+.file-preview { max-width: 900px; margin-left: auto; margin-right: auto; }
+.file-preview-heading p { margin: 6px 0 18px; color: var(--muted); }
+.file-preview-page { height: min(820px, 76vh); overflow: hidden; display: flex; justify-content: center; align-items: center; padding: 12px; background: #e8f0eb; border-radius: 14px; }
+.file-preview-page img { display: block; width: auto; max-width: 100%; height: auto; max-height: 100%; object-fit: contain; box-shadow: 0 6px 18px #163b3526; }
+.file-preview-navigation { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 16px; }
+.file-preview-navigation button:disabled { opacity: .45; cursor: not-allowed; }
+.file-preview-locked { display: flex; align-items: center; gap: 14px; margin-top: 20px; padding: 18px; border: 1px solid #e8d6ac; border-radius: 14px; background: #fffaf0; }
+.file-preview-locked div { flex: 1; }
+.file-preview-locked p { margin: 4px 0 0; color: var(--muted); }
+@media (max-width: 600px) { .file-preview-page { height: min(650px, 70vh); } .file-preview-locked { flex-wrap: wrap; } }
 .material-reader > .section-title { gap: 18px; align-items: flex-start; margin-bottom: 24px; }
 .material-reader > .section-title h2 { margin: 8px 0; }
 .material-reader > .section-title p { max-width: 700px; color: var(--muted); font-size: var(--text-base); line-height: 1.7; }

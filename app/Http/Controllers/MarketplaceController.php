@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class MarketplaceController extends Controller
 {
@@ -36,6 +37,13 @@ class MarketplaceController extends Controller
             'user' => $user ? ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role] : null,
             'products' => $products->map(function (Product $product) use ($user): array {
                 $details = $product->forMarketplace();
+                $previewCount = min(5, max(0, (int) ($details['previewPageCount'] ?? 0)));
+                $mainPath = $details['mainPath'] ?? null;
+                $previewPath = is_string($mainPath) && strtolower(pathinfo($mainPath, PATHINFO_EXTENSION)) === 'png'
+                    ? $mainPath
+                    : 'products/'.$product->creator_id.'/preview/preview-'.$product->id.'-1.png';
+                $details['hasFilePreview'] = $previewCount > 0 && Storage::exists($previewPath);
+                $details['previewPageCount'] = $details['hasFilePreview'] ? $previewCount : 0;
                 if (! in_array($user?->role, ['admin', 'creator'], true)
                     && ($details['access'] ?? null) === 'Pay-per-download'
                     && ! empty($details['learningContent'])) {

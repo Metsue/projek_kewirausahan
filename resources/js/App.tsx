@@ -83,6 +83,8 @@ type Product = {
   learningContent?: LearningSection[];
   sampleOnly?: boolean;
   totalSections?: number;
+  hasFilePreview?: boolean;
+  previewPageCount?: number;
 };
 
 type FormData = {
@@ -1838,6 +1840,23 @@ function MarketplaceCatalog({
   );
 }
 
+function FilePreview({ product, onAccess }: { product: Product; onAccess: () => void }) {
+  const [page, setPage] = useState(1);
+  const [imageError, setImageError] = useState(false);
+  const count = product.previewPageCount ?? 0;
+  if (count < 1) {
+    return <section id="material-reader" className="material-reader file-preview"><h2>Pratinjau materi</h2><p>Pratinjau belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p></section>;
+  }
+  return (
+    <section id="material-reader" className="material-reader file-preview">
+      <div className="file-preview-heading"><div><h2>Pratinjau materi</h2><p>Halaman {page} dari {count} halaman pratinjau</p></div></div>
+      <div className="file-preview-page">{imageError ? <p>Pratinjau belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p> : <img src={`/products/${product.id}/preview/${page}`} alt={`Pratinjau ${product.title}, halaman ${page}`} onError={() => setImageError(true)} />}</div>
+      <div className="file-preview-navigation"><button className="button secondary" disabled={page === 1} onClick={() => { setImageError(false); setPage(page - 1); }}>Sebelumnya</button><span>{page} / {count}</span><button className="button secondary" disabled={page === count} onClick={() => { setImageError(false); setPage(page + 1); }}>Berikutnya</button></div>
+      {product.access !== "Gratis" && <div className="file-preview-locked"><Icon name="shield" size={20} /><div><strong>Materi lengkap terkunci</strong><p>Dapatkan materi untuk mengakses isi lengkap setelah pembayaran tersedia.</p></div><button className="button" onClick={onAccess}>Beli sekarang</button></div>}
+    </section>
+  );
+}
+
 function MaterialPreview({ product }: { product: Product }) {
   const hasContent = Boolean(product.learningContent?.length);
   const [showContent, setShowContent] = useState(false);
@@ -1886,7 +1905,7 @@ function MarketCard({
         <p>
           {product.creatorName ?? "Kreator EduKit"} • {product.type}
         </p>
-        <div className="material-availability"><Icon name="book" size={15} /><span>{product.learningContent?.length ? product.sampleOnly ? `1 contoh isi dari ${product.totalSections} bagian` : `${product.learningContent.length} bagian isi bisa dibaca` : "Pratinjau isi belum tersedia"}</span></div>
+        <div className="material-availability"><Icon name="book" size={15} /><span>{product.hasFilePreview ? `${product.previewPageCount} halaman pratinjau` : product.learningContent?.length ? product.sampleOnly ? `1 contoh isi dari ${product.totalSections} bagian` : `${product.learningContent.length} bagian isi bisa dibaca` : "Pratinjau isi belum tersedia"}</span></div>
         <div className="market-card-foot">
           <strong>{rupiah(product.price)}</strong>
           <button onClick={open}>
@@ -1925,7 +1944,7 @@ function MarketplaceDetail({
       <div className="detail-hero">
         <div className="detail-preview">
           <MaterialPreview key={product.id} product={product} />
-          {product.learningContent?.length ? <button className="button secondary" onClick={() => document.getElementById("material-reader")?.scrollIntoView({ behavior: "smooth", block: "start" })}><Icon name="book" size={18} /> {product.sampleOnly ? "Lihat contoh isi" : "Baca isi & latihan"}</button> : <p>Pratinjau isi belum tersedia untuk produk ini.</p>}
+          {product.hasFilePreview || product.learningContent?.length ? <button className="button secondary" onClick={() => document.getElementById("material-reader")?.scrollIntoView({ behavior: "smooth", block: "start" })}><Icon name="book" size={18} /> {product.hasFilePreview ? "Lihat pratinjau" : product.sampleOnly ? "Lihat contoh isi" : "Baca isi & latihan"}</button> : <p>Pratinjau isi belum tersedia untuk produk ini.</p>}
         </div>
         <div className="detail-copy">
           <div className="market-tags">
@@ -1981,7 +2000,7 @@ function MarketplaceDetail({
           </div>
         </div>
       </div>
-      {product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
+      {product.hasFilePreview ? <FilePreview key={product.id} product={product} onAccess={onAccess} /> : product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
       <div className="detail-sections">
         <article>
           <span className="overline">TUJUAN PEMBELAJARAN</span>

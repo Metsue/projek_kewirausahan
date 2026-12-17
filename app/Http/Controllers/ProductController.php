@@ -66,6 +66,27 @@ class ProductController extends Controller
         ], 201);
     }
 
+    public function preview(Product $product, int $page): StreamedResponse
+    {
+        abort_unless($product->published && $product->status === 'Disetujui', 404);
+
+        $pageCount = min(5, (int) ($product->data['previewPageCount'] ?? 0));
+        abort_unless($page >= 1 && $page <= $pageCount, 404);
+        $mainPath = $product->data['mainPath'] ?? null;
+        $isImage = is_string($mainPath) && strtolower(pathinfo($mainPath, PATHINFO_EXTENSION)) === 'png';
+        $path = $isImage && $page === 1
+            ? $mainPath
+            : 'products/'.$product->creator_id.'/preview/preview-'.$product->id.'-'.$page.'.png';
+        abort_unless(Storage::exists($path), 404);
+        abort_unless(Storage::mimeType($path) === 'image/png', 404);
+
+        return Storage::response($path, basename($path), [
+            'Content-Type' => 'image/png',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        ]);
+    }
+
     public function download(Request $request, Product $product): StreamedResponse
     {
         $state = $request->user()->state ?? [];

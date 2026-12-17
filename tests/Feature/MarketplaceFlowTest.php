@@ -6,6 +6,7 @@ use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\EducationalContentSeeder;
+use Database\Seeders\OriginalMaterialSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +15,28 @@ use Tests\TestCase;
 class MarketplaceFlowTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_original_file_preview_is_available_only_for_published_products(): void
+    {
+        Storage::fake();
+        $product = Product::factory()->create([
+            'status' => 'Disetujui',
+            'published' => true,
+            'data' => ['mainPath' => 'products/original.pdf', 'mainFile' => 'original.pdf', 'previewPageCount' => 2],
+        ]);
+        $preview = file_get_contents(database_path('seeders/assets/Infografik Siklus Air.png'));
+        Storage::put('products/'.$product->creator_id.'/preview/preview-'.$product->id.'-1.png', $preview);
+        Storage::put('products/'.$product->creator_id.'/preview/preview-'.$product->id.'-2.png', $preview);
+
+        $this->getJson('/marketplace/data')->assertJsonPath('products.0.hasFilePreview', true);
+        $this->get('/products/'.$product->id.'/preview/1')->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get('/products/'.$product->id.'/preview/2')->assertOk();
+        $this->get('/products/'.$product->id.'/preview/3')->assertNotFound();
+        $this->get('/products/'.$product->id.'/preview')->assertNotFound();
+
+        $product->update(['published' => false]);
+        $this->get('/products/'.$product->id.'/preview/1')->assertNotFound();
+    }
 
     public function test_public_catalog_only_shows_published_approved_products(): void
     {
@@ -161,7 +184,8 @@ class MarketplaceFlowTest extends TestCase
         $this->assertSame($firstCount, Product::query()->count());
 
         $product = Product::query()->where('title', 'Modul Pecahan dalam Kehidupan Sehari-hari')->firstOrFail();
-        $this->assertCount(5, $product->data['learningContent']);
+        $this->assertArrayNotHasKey('learningContent', $product->data);
+        $this->assertSame('PNG', $product->data['format']);
         $this->assertSame('Modul', $product->data['type']);
         $this->assertSame('Pay-per-download', $product->data['access']);
         $this->assertSame(55000, $product->data['price']);
@@ -180,9 +204,10 @@ class MarketplaceFlowTest extends TestCase
             ->assertOk()
             ->assertJsonCount(12, 'products');
         $publicModule = collect($response->json('products'))->firstWhere('title', $product->title);
-        $this->assertTrue($publicModule['sampleOnly']);
-        $this->assertCount(1, $publicModule['learningContent']);
-        $this->assertSame(5, $publicModule['totalSections']);
+        $this->assertTrue($publicModule['hasFilePreview']);
+        $this->assertSame(1, $publicModule['previewPageCount']);
+        $this->get('/products/'.$product->id.'/preview/1')->assertOk();
+        $this->get('/products/'.$product->id.'/preview/2')->assertNotFound();
 
         $this->postJson('/auth/login', [
             'email' => 'admin@edukitbanua.test',
@@ -192,6 +217,7 @@ class MarketplaceFlowTest extends TestCase
 
         $user = User::query()->where('email', 'user@edukitbanua.id')->firstOrFail();
         $freeProduct = Product::query()->where('title', 'Infografik Siklus Air')->firstOrFail();
+        $this->assertSame(file_get_contents(database_path('seeders/assets/Infografik Siklus Air.png')), $this->get('/products/'.$freeProduct->id.'/preview/1')->assertOk()->streamedContent());
         $this->actingAs($user)->putJson('/account/state', [
             'favorites' => [],
             'library' => [$product->id, $freeProduct->id],
@@ -199,7 +225,35 @@ class MarketplaceFlowTest extends TestCase
         ])->assertOk();
         $this->get('/products/'.$product->id.'/download')->assertForbidden();
         $response = $this->get('/products/'.$freeProduct->id.'/download')->assertOk()->assertDownload($freeProduct->data['mainFile']);
-        $this->assertStringContainsString('Infografik Siklus Air', $response->streamedContent());
+        $this->assertSame(file_get_contents(database_path('seeders/assets/Infografik Siklus Air.png')), $response->streamedContent());
+    }
+
+    public function test_original_material_seeder_uses_local_ids_and_preserves_uploaded_replacements(): void
+    {
+        Storage::fake('local');
+        User::factory()->create();
+        $creator = User::factory()->create(['email' => 'creator@edukitbanua.id', 'role' => 'creator']);
+        Product::factory()->create();
+        $product = Product::factory()->create([
+            'creator_id' => $creator->id,
+            'title' => 'LKPD Interaktif Sistem Pencernaan',
+            'data' => [],
+        ]);
+        $uploaded = Product::factory()->create([
+            'creator_id' => $creator->id,
+            'title' => 'Poster Edukasi Perubahan Iklim',
+            'data' => ['mainPath' => 'products/'.$creator->id.'/main/uploaded.pdf'],
+        ]);
+
+        $this->seed(OriginalMaterialSeeder::class);
+        $this->seed(OriginalMaterialSeeder::class);
+
+        $product->refresh();
+        $this->assertSame('products/'.$creator->id.'/main/original-'.$product->id.'.pdf', $product->data['mainPath']);
+        $this->assertSame(3, $product->data['previewPageCount']);
+        Storage::assertExists($product->data['mainPath']);
+        Storage::assertExists('products/'.$creator->id.'/preview/preview-'.$product->id.'-3.png');
+        $this->assertSame(['mainPath' => 'products/'.$creator->id.'/main/uploaded.pdf'], $uploaded->fresh()->data);
     }
 
     public function test_demo_material_upgrade_replaces_old_content_and_download_together(): void

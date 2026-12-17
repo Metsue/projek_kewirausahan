@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'app')->name('home');
 Route::get('/marketplace/data', [MarketplaceController::class, 'index'])->name('marketplace.data');
+Route::get('/products/{product}/preview/{page}', [ProductController::class, 'preview'])->whereNumber('page')->name('products.preview');
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('auth.login');
 Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('auth.register');
 

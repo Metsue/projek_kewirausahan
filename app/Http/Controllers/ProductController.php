@@ -87,12 +87,30 @@ class ProductController extends Controller
         ]);
     }
 
+    public function demoPurchase(Request $request, Product $product): JsonResponse
+    {
+        abort_unless(app()->environment('local') && $request->user()->role === 'user', 403);
+        abort_unless($product->published && $product->status === 'Disetujui' && ($product->data['access'] ?? null) === 'Pay-per-download', 404);
+
+        $user = $request->user();
+        $state = $user->state ?? [];
+        $state['demoPurchases'] = array_values(array_unique([...($state['demoPurchases'] ?? []), $product->id]));
+        $state['library'] = array_values(array_unique([...($state['library'] ?? []), $product->id]));
+        $user->state = $state;
+        $user->save();
+
+        return response()->json(['demoPurchases' => $state['demoPurchases'], 'library' => $state['library']]);
+    }
+
     public function download(Request $request, Product $product): StreamedResponse
     {
         $state = $request->user()->state ?? [];
         $canDownload = $request->user()->role === 'admin'
             || $product->creator_id === $request->user()->id
-            || ($product->published && $product->status === 'Disetujui' && ($product->data['access'] ?? null) === 'Gratis' && in_array($product->id, $state['library'] ?? [], true));
+            || ($product->published && $product->status === 'Disetujui' && (
+                (($product->data['access'] ?? null) === 'Gratis' && in_array($product->id, $state['library'] ?? [], true))
+                || (app()->environment('local') && in_array($product->id, $state['demoPurchases'] ?? [], true))
+            ));
         abort_unless($canDownload, 403);
 
         $path = $product->data['mainPath'] ?? null;

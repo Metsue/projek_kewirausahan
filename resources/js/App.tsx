@@ -80,12 +80,23 @@ type Product = {
   license: string;
   adminNote?: string;
   creatorName?: string;
+  fileTitle?: string;
   learningContent?: LearningSection[];
   sampleOnly?: boolean;
   totalSections?: number;
   hasFilePreview?: boolean;
   previewPageCount?: number;
 };
+
+function productFileFormat(product: Product): string {
+  const filename = product.mainFile || product.mainPath || "";
+  const extension = filename.match(/\.([a-z0-9]+)$/i)?.[1];
+  const format = extension ? extension.toUpperCase() : product.format;
+  if (format === "HTML" && ["Slide Presentasi Ekosistem", "Kuis Matematika Kelas VII"].includes(product.title)) {
+    return "PPTX";
+  }
+  return format;
+}
 
 type FormData = {
   id?: number;
@@ -683,6 +694,7 @@ function App() {
   const [submissionSuccess, setSubmissionSuccess] = useState(false);
   const [favorites, setFavorites] = useState<number[]>([1, 4]);
   const [library, setLibrary] = useState<number[]>([1]);
+  const [demoPurchases, setDemoPurchases] = useState<number[]>([]);
   const [recentViewedId, setRecentViewedId] = useState<number | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([
     {
@@ -732,6 +744,7 @@ function App() {
     setCreatorCount(data.creatorCount);
     setFavorites((data.state.favorites as number[]) ?? []);
     setLibrary((data.state.library as number[]) ?? []);
+    setDemoPurchases((data.state.demoPurchases as number[]) ?? []);
     setRecentViewedId((data.state.recentViewedId as number | null) ?? null);
     setTransactions((data.state.transactions as Transaction[]) ?? []);
     setReviews((data.state.reviews as Review[]) ?? []);
@@ -1124,6 +1137,7 @@ function App() {
 
   if (role === "user") {
     return (
+      <>
       <UserWorkspace
         currentUser={currentUser}
         updateProfile={updateProfile}
@@ -1136,6 +1150,8 @@ function App() {
         setFavorites={setFavorites}
         library={library}
         setLibrary={setLibrary}
+        demoPurchases={demoPurchases}
+        setDemoPurchases={setDemoPurchases}
         recentViewedId={recentViewedId}
         setRecentViewedId={setRecentViewedId}
         transactions={transactions}
@@ -1148,13 +1164,26 @@ function App() {
         setSales={setSales}
         notify={setToast}
         toast={toast}
-        logout={logout}
+        logout={() => setLogoutOpen(true)}
       />
+      {logoutOpen && (
+        <ConfirmModal
+          icon="logout"
+          title="Keluar dari akun?"
+          text="Apakah Anda yakin ingin mengakhiri sesi ini?"
+          confirmLabel="Ya, Keluar"
+          danger
+          onCancel={() => setLogoutOpen(false)}
+          onConfirm={logout}
+        />
+      )}
+      </>
     );
   }
 
   if (role === "admin") {
     return (
+      <>
       <AdminWorkspace
         currentUser={currentUser}
         updateProfile={updateProfile}
@@ -1169,8 +1198,20 @@ function App() {
         setHistory={setHistory}
         notify={setToast}
         toast={toast}
-        logout={logout}
+        logout={() => setLogoutOpen(true)}
       />
+      {logoutOpen && (
+        <ConfirmModal
+          icon="logout"
+          title="Keluar dari akun?"
+          text="Apakah Anda yakin ingin mengakhiri sesi ini?"
+          confirmLabel="Ya, Keluar"
+          danger
+          onCancel={() => setLogoutOpen(false)}
+          onConfirm={logout}
+        />
+      )}
+      </>
     );
   }
 
@@ -1405,6 +1446,8 @@ function UserWorkspace({
   setFavorites,
   library,
   setLibrary,
+  demoPurchases,
+  setDemoPurchases,
   recentViewedId,
   setRecentViewedId,
   transactions,
@@ -1430,6 +1473,8 @@ function UserWorkspace({
   setFavorites: (ids: number[]) => void;
   library: number[];
   setLibrary: (ids: number[]) => void;
+  demoPurchases: number[];
+  setDemoPurchases: (ids: number[]) => void;
   recentViewedId: number | null;
   setRecentViewedId: (id: number) => void;
   transactions: Transaction[];
@@ -1459,7 +1504,7 @@ function UserWorkspace({
     notify(favorites.includes(id) ? "Dihapus dari favorit" : "Disimpan ke favorit");
   };
   const startAccess = (product: Product) => {
-    if (library.includes(product.id)) return go("library");
+    if ((product.access === "Gratis" && library.includes(product.id)) || demoPurchases.includes(product.id)) return go("library");
     if (product.access === "Gratis") {
       setLibrary([...library, product.id]);
       notify("Materi gratis ditambahkan ke perpustakaan");
@@ -1499,7 +1544,7 @@ function UserWorkspace({
         onFavorite={() => toggleFavorite(selected.id)}
         onAccess={() => startAccess(selected)}
         back={() => go("catalog")}
-        obtained={library.includes(selected.id)}
+        obtained={(selected.access === "Gratis" && library.includes(selected.id)) || demoPurchases.includes(selected.id)}
         review={() => go("review")}
       />
     );
@@ -1507,6 +1552,7 @@ function UserWorkspace({
     content = (
       <UserLibrary
         products={published.filter((product) => library.includes(product.id))}
+        demoPurchases={demoPurchases}
         open={open}
         notify={notify}
         go={go}
@@ -1528,7 +1574,12 @@ function UserWorkspace({
       <Checkout
         product={selected}
         go={go}
-        complete={(status) => {
+        complete={async (status, verified = false) => {
+          if (status === "Berhasil" && !verified) {
+            const result = await api<{ demoPurchases: number[]; library: number[] }>(`/products/${selected.id}/demo-purchase`, { method: "POST" });
+            setDemoPurchases(result.demoPurchases);
+            setLibrary(result.library);
+          }
           const transaction: Transaction = {
             id: `TRX-${Date.now().toString().slice(-8)}`,
             productId: selected.id,
@@ -1539,22 +1590,7 @@ function UserWorkspace({
             kind: "Produk",
           };
           setTransactions([transaction, ...transactions]);
-          if (status === "Berhasil") {
-            setLibrary([...new Set([...library, selected.id])]);
-            setSales([
-              {
-                id: transaction.id,
-                productId: selected.id,
-                product: selected.title,
-                date: "Hari ini",
-                dateGroup: "Mei 2025",
-                price: selected.price,
-                status: "Selesai",
-              },
-              ...sales,
-            ]);
-            notify("Simulasi pembelian selesai. Unduhan berbayar menunggu integrasi pembayaran.");
-          }
+          if (status === "Berhasil") notify("Materi ditambahkan ke perpustakaan.");
         }}
       />
     );
@@ -1585,7 +1621,7 @@ function UserWorkspace({
     content = (
       <ReviewPage
         product={selected}
-        eligible={library.includes(selected.id)}
+        eligible={(selected.access === "Gratis" && library.includes(selected.id)) || demoPurchases.includes(selected.id)}
         reviews={reviews.filter((review) => review.productId === selected.id)}
         submit={(rating, text) => {
           setReviews([
@@ -1776,7 +1812,7 @@ function MarketplaceCatalog({
       <WorkspaceHeading
         eyebrow="MEDIA PEMBELAJARAN TERKURASI"
         title="Temukan materi yang tepat"
-        text="Cari, lihat preview, dan pilih sumber belajar editable untuk kebutuhan kelas Anda."
+        text="Cari, lihat pratinjau, dan pilih sumber belajar untuk kebutuhan kelas Anda."
       />
       <div className="catalog-toolbar">
         <label className="market-search">
@@ -1840,7 +1876,7 @@ function MarketplaceCatalog({
   );
 }
 
-function FilePreview({ product, onAccess }: { product: Product; onAccess: () => void }) {
+function FilePreview({ product, onAccess, obtained }: { product: Product; onAccess: () => void; obtained?: boolean }) {
   const [page, setPage] = useState(1);
   const [imageError, setImageError] = useState(false);
   const count = product.previewPageCount ?? 0;
@@ -1852,12 +1888,12 @@ function FilePreview({ product, onAccess }: { product: Product; onAccess: () => 
       <div className="file-preview-heading"><div><h2>Pratinjau materi</h2><p>Halaman {page} dari {count} halaman pratinjau</p></div></div>
       <div className="file-preview-page">{imageError ? <p>Pratinjau belum dapat dimuat. Muat ulang halaman untuk mencoba lagi.</p> : <img src={`/products/${product.id}/preview/${page}`} alt={`Pratinjau ${product.title}, halaman ${page}`} onError={() => setImageError(true)} />}</div>
       <div className="file-preview-navigation"><button className="button secondary" disabled={page === 1} onClick={() => { setImageError(false); setPage(page - 1); }}>Sebelumnya</button><span>{page} / {count}</span><button className="button secondary" disabled={page === count} onClick={() => { setImageError(false); setPage(page + 1); }}>Berikutnya</button></div>
-      {product.access !== "Gratis" && <div className="file-preview-locked"><Icon name="shield" size={20} /><div><strong>Materi lengkap terkunci</strong><p>Dapatkan materi untuk mengakses isi lengkap setelah pembayaran tersedia.</p></div><button className="button" onClick={onAccess}>Beli sekarang</button></div>}
+      {product.access !== "Gratis" && <div className="file-preview-locked"><Icon name="shield" size={20} /><div><strong>{obtained ? "Materi tersedia di perpustakaan" : product.format.toUpperCase() === "PNG" ? "Gambar tersedia untuk pratinjau" : "Halaman lainnya terkunci"}</strong><p>{obtained ? "Buka perpustakaan untuk mengunduh file lengkap." : product.format.toUpperCase() === "PNG" ? "File ini terdiri dari satu gambar yang ditampilkan utuh." : "Buka akses untuk mengunduh file lengkap."}</p></div><button className="button" onClick={onAccess}>{obtained ? "Buka perpustakaan" : "Beli sekarang"}</button></div>}
     </section>
   );
 }
 
-function MaterialPreview({ product }: { product: Product }) {
+function MaterialPreview({ product, open }: { product: Product; open?: () => void }) {
   const hasContent = Boolean(product.learningContent?.length);
   const [showContent, setShowContent] = useState(false);
   return (
@@ -1865,6 +1901,7 @@ function MaterialPreview({ product }: { product: Product }) {
       {hasContent && <div className="preview-switch" aria-label={`Tampilan ${product.title}`}><button type="button" aria-pressed={!showContent} onClick={() => setShowContent(false)}>Sampul</button><button type="button" aria-pressed={showContent} onClick={() => setShowContent(true)}>Contoh isi</button></div>}
       <div className={`product-preview-stage${showContent && hasContent ? " shows-content" : ""}`}>
         {showContent && product.learningContent?.length ? <LessonPage compact section={product.learningContent[0]} subject={product.subject} level={product.level} page={1} total={product.learningContent.length} /> : <ProductCover product={product} />}
+        {open && <button type="button" className="market-cover-link" aria-label={`Lihat detail ${product.title}`} onClick={open} />}
       </div>
     </div>
   );
@@ -1884,7 +1921,7 @@ function MarketCard({
   return (
     <article className="market-card">
       <div className="market-cover">
-        <MaterialPreview key={product.id} product={product} />
+        <MaterialPreview key={product.id} product={product} open={open} />
         {toggleFavorite && (
           <button
             className={favorite ? "favorite active" : "favorite"}
@@ -1905,7 +1942,7 @@ function MarketCard({
         <p>
           {product.creatorName ?? "Kreator EduKit"} • {product.type}
         </p>
-        <div className="material-availability"><Icon name="book" size={15} /><span>{product.hasFilePreview ? `${product.previewPageCount} halaman pratinjau` : product.learningContent?.length ? product.sampleOnly ? `1 contoh isi dari ${product.totalSections} bagian` : `${product.learningContent.length} bagian isi bisa dibaca` : "Pratinjau isi belum tersedia"}</span></div>
+        {!product.hasFilePreview && <div className="material-availability"><Icon name="book" size={15} /><span>{product.learningContent?.length ? product.sampleOnly ? `1 contoh isi dari ${product.totalSections} bagian` : `${product.learningContent.length} bagian isi bisa dibaca` : "Pratinjau isi belum tersedia"}</span></div>}
         <div className="market-card-foot">
           <strong>{rupiah(product.price)}</strong>
           <button onClick={open}>
@@ -1962,6 +1999,7 @@ function MarketplaceDetail({
             <span className="rating"><Icon name="star" size={14} fill /> {reviews.length ? `${reviews.length} ulasan` : "Belum ada ulasan"}</span>
           </div>
           <p>{product.description}</p>
+          {product.fileTitle && <p className="file-title-note">Judul pada berkas: <strong>{product.fileTitle}</strong></p>}
           <div className="detail-meta-grid">
             <Meta label="Format file" value={product.format} />
             <Meta
@@ -1998,9 +2036,10 @@ function MarketplaceDetail({
               <Icon name="star" size={17} fill={favorite} /> {favorite ? "Tersimpan" : "Simpan"}
             </button>
           </div>
+          {product.access !== "Gratis" && !obtained && <p className="purchase-disclaimer">Pembayaran digital belum terhubung; akses pembelian tersedia untuk demonstrasi lokal.</p>}
         </div>
       </div>
-      {product.hasFilePreview ? <FilePreview key={product.id} product={product} onAccess={onAccess} /> : product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
+      {product.hasFilePreview ? <FilePreview key={product.id} product={product} onAccess={onAccess} obtained={obtained} /> : product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
       <div className="detail-sections">
         <article>
           <span className="overline">TUJUAN PEMBELAJARAN</span>
@@ -2035,11 +2074,13 @@ function MarketplaceDetail({
 
 function UserLibrary({
   products,
+  demoPurchases,
   open,
   notify,
   go,
 }: {
   products: Product[];
+  demoPurchases: number[];
   open: (p: Product) => void;
   notify: (m: string) => void;
   go: (p: Page) => void;
@@ -2077,14 +2118,14 @@ function UserLibrary({
         <div className="library-list">
           {visible.map((product) => (
             <article key={product.id}>
-              <ProductCover product={product} />
+              <ProductCover product={product} small />
               <div>
                 <div className="market-tags">
                   <span>{product.access}</span>
                   <span>{product.format}</span>
                 </div>
                 <h3>{product.title}</h3>
-                <p>Diperoleh 20 Mei 2025 • Akses aktif</p>
+                <p>{product.access === "Gratis" ? "Materi gratis • Tersedia di perpustakaan" : demoPurchases.includes(product.id) ? "Materi tersedia untuk diunduh" : "Akses unduhan belum tersedia"}</p>
               </div>
               <div className="library-actions">
                 <button className="button secondary compact" onClick={() => open(product)}>
@@ -2093,7 +2134,7 @@ function UserLibrary({
                 <button
                   className="button compact"
                   onClick={() => {
-                    if (product.access !== "Gratis") {
+                    if (product.access !== "Gratis" && !demoPurchases.includes(product.id)) {
                       notify("Unduhan berbayar memerlukan integrasi pembayaran nyata.");
                     } else if (product.mainPath) {
                       window.location.href = `/products/${product.id}/download`;
@@ -2163,37 +2204,74 @@ function Checkout({
 }: {
   product: Product;
   go: (p: Page) => void;
-  complete: (s: Transaction["status"]) => void;
+  complete: (s: Transaction["status"], verified?: boolean) => Promise<void>;
 }) {
-  const [method, setMethod] = useState("Transfer Bank");
+  const [method, setMethod] = useState("QRIS");
   const [agreed, setAgreed] = useState(false);
-  const [state, setState] = useState<"form" | "Berhasil" | "Menunggu" | "Gagal">("form");
-  const finish = (result: Transaction["status"]) => {
-    setState(result);
-    complete(result);
+  const [state, setState] = useState<"form" | "instructions" | "Berhasil" | "Menunggu" | "Gagal">("form");
+  const [error, setError] = useState("");
+  const [processing, setProcessing] = useState(false);
+  const [sandboxPayment, setSandboxPayment] = useState<{ orderId: string; qrUrl: string } | null>(null);
+  const [orderNumber] = useState(() => `EDU-${Date.now().toString().slice(-8)}`);
+  const beginPayment = async () => {
+    setError("");
+    setSandboxPayment(null);
+    if (method !== "QRIS") return setState("instructions");
+    try {
+      setProcessing(true);
+      const result = await api<{ orderId: string; qrUrl: string }>(`/products/${product.id}/sandbox-payment`, { method: "POST" });
+      setSandboxPayment(result);
+      setState("instructions");
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "QRIS sandbox belum dapat dibuat.");
+    } finally {
+      setProcessing(false);
+    }
   };
-  if (state !== "form")
+  const finish = async (result: Transaction["status"]) => {
+    try {
+      setError("");
+      setProcessing(true);
+      await complete(result);
+      setState(result);
+    } catch {
+      setError("Pembelian belum dapat diproses. Silakan coba lagi.");
+    } finally {
+      setProcessing(false);
+    }
+  };
+  if (state === "Berhasil") {
+    return (
+      <div className="modal-backdrop">
+        <div className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="payment-success-title">
+          <span className="modal-icon"><Icon name="check" size={28} /></span>
+          <h2 id="payment-success-title">Pembayaran berhasil</h2>
+          <p>Materi berhasil ditambahkan ke perpustakaan dan siap diunduh.</p>
+          <div><button className="button" autoFocus onClick={() => go("library")}>Buka Perpustakaan</button></div>
+        </div>
+      </div>
+    );
+  }
+  if (state !== "form" && state !== "instructions")
     return (
       <div className={`payment-state ${state.toLowerCase()}`}>
         <span>
           <Icon
-            name={state === "Berhasil" ? "check" : state === "Menunggu" ? "clock" : "alert"}
+            name={state === "Menunggu" ? "clock" : "alert"}
             size={34}
           />
         </span>
         <h1>Pembayaran {state}</h1>
         <p>
-          {state === "Berhasil"
-            ? "Materi sudah ditambahkan ke perpustakaan Anda."
-            : state === "Menunggu"
-              ? "Akses diberikan setelah pembayaran dikonfirmasi."
-              : "Akses tidak diberikan dan transaksi tidak dihitung sebagai penjualan."}
+          {state === "Menunggu"
+              ? "Pembayaran belum selesai dan materi belum ditambahkan ke perpustakaan."
+              : "Pembayaran gagal dan materi belum ditambahkan ke perpustakaan."}
         </p>
         <button
           className="button"
-          onClick={() => go(state === "Berhasil" ? "library" : "transactions")}
+          onClick={() => go("transactions")}
         >
-          {state === "Berhasil" ? "Buka Perpustakaan" : "Lihat Transaksi"}
+          Lihat Transaksi
         </button>
       </div>
     );
@@ -2206,13 +2284,14 @@ function Checkout({
       />
       <div className="checkout-grid">
         <section className="checkout-card">
+          {state === "form" ? <>
           <h2>Metode pembayaran</h2>
-          {["Transfer Bank", "Dompet Digital", "Kartu Debit"].map((item) => (
+          {["QRIS", "Transfer Bank", "Dompet Digital", "Kartu Debit"].map((item) => (
             <label className="payment-method" key={item}>
               <input type="radio" checked={method === item} onChange={() => setMethod(item)} />
               <span>
                 <b>{item}</b>
-                <small>Simulasi pembayaran aman</small>
+                <small>{item === "QRIS" ? "Pindai melalui aplikasi pembayaran" : item === "Transfer Bank" ? "Bayar melalui rekening bank" : item === "Dompet Digital" ? "Bayar menggunakan dompet digital" : "Bayar menggunakan kartu debit"}</small>
               </span>
             </label>
           ))}
@@ -2220,19 +2299,36 @@ function Checkout({
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />{" "}
             Saya menyetujui lisensi penggunaan pribadi dan kebijakan pembelian digital.
           </label>
-          <button className="button wide" disabled={!agreed} onClick={() => finish("Berhasil")}>
-            Bayar Sekarang
+          <button className="button wide" disabled={!agreed || processing} onClick={beginPayment}>
+            {processing ? "Menyiapkan pembayaran..." : "Lanjutkan Pembayaran"}
           </button>
-          <div className="simulation-actions">
-            <button onClick={() => finish("Menunggu")}>Simulasikan pending</button>
-            <button onClick={() => finish("Gagal")}>Simulasikan gagal</button>
+          {error && <p role="alert">{error}</p>}
+          </> : <>
+          <button className="back-link" onClick={() => setState("form")}><Icon name="back" size={16} /> Ganti metode</button>
+          <div className="payment-instructions">
+            <span className="overline">MENUNGGU PEMBAYARAN</span>
+            <h2>{method === "QRIS" ? "Bayar dengan QRIS" : `Pembayaran ${method}`}</h2>
+            <p>Nomor pesanan <strong>{sandboxPayment?.orderId ?? orderNumber}</strong></p>
+            <div className="payment-amount"><span>Total pembayaran</span><strong>{rupiah(product.price)}</strong></div>
+            {method === "QRIS" && sandboxPayment ? <>
+              <div className="qris-example"><span className="qris-example-label">EduKit <b>Banua</b></span><img className="qris-sandbox-image" src={sandboxPayment.qrUrl} alt="Kode QRIS EduKit Banua Sandbox" /><small>QRIS SANDBOX</small></div>
+              <p>Klik tombol di bawah untuk menyelesaikan pembelian demo.</p>
+            </> : <p>Pilih {method.toLowerCase()} pada aplikasi pembayaran dan periksa nominal yang tertera.</p>}
+            <p className="payment-demo-note">Sandbox: jangan bayar menggunakan aplikasi pembayaran sungguhan.</p>
+            <button className="button wide" disabled={processing} onClick={() => finish("Berhasil")}>{processing ? "Memproses..." : method === "QRIS" ? "Periksa status pembayaran" : "Konfirmasi pembayaran contoh"}</button>
           </div>
+          {error && <p role="alert">{error}</p>}
+          {method !== "QRIS" && <div className="simulation-actions" aria-label="Contoh status pembayaran simulasi">
+            <button disabled={processing} onClick={() => finish("Menunggu")}>Pembayaran tertunda</button>
+            <button disabled={processing} onClick={() => finish("Gagal")}>Pembayaran gagal</button>
+          </div>}
+          </>}
         </section>
         <aside className="order-summary">
           <span className="overline">RINGKASAN PESANAN</span>
           <ProductCover product={product} />
           <h3>{product.title}</h3>
-          <p>Nadia Rahmawati • {product.format}</p>
+          <p>{product.creatorName ?? "Kreator EduKit"} • {product.format}</p>
           <div>
             <span>Harga materi</span>
             <b>{rupiah(product.price)}</b>
@@ -2258,7 +2354,7 @@ function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
       <WorkspaceHeading
         eyebrow="AKTIVITAS PEMBAYARAN"
         title="Riwayat Transaksi"
-        text="Pantau pembelian materi dan langganan Premium Anda."
+        text="Riwayat ini berisi simulasi, bukan pembayaran nyata."
       />
       <div className="data-table">
         <div className="table-row table-head">
@@ -2288,7 +2384,7 @@ function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
             </span>
             <span>
               <small>Status</small>
-              <StatusPill status={item.status} />
+              <StatusPill status={item.status} /> <small>Simulasi</small>
             </span>
           </div>
         ))}
@@ -2729,7 +2825,7 @@ function CurationQueue({
             </span>
             <span>
               <small>Format</small>
-              {product.format}
+              {productFileFormat(product)}
             </span>
             <span>
               <small>Status</small>
@@ -2844,7 +2940,7 @@ function CurationDetail({
             <p>{product.description}</p>
             <div className="detail-meta-grid">
               <Meta label="Topik" value={product.topic} />
-              <Meta label="Format" value={product.format} />
+              <Meta label="Format" value={productFileFormat(product)} />
               <Meta label="Harga" value={rupiah(product.price)} />
               <Meta
                 label="Editable"
@@ -3064,7 +3160,7 @@ function CatalogManagement({
             </span>
             <span>
               <small>Format</small>
-              {p.format}
+              {productFileFormat(p)}
             </span>
             <span>
               <small>Harga</small>
@@ -5748,10 +5844,10 @@ function ProductDetail({
                   <Icon name="eye" size={20} />
                 </span>
                 <div>
-                  <b>{product.previewFile || "Belum ada preview"}</b>
-                  <small>Preview publik • {product.previewSize || "—"}</small>
+                  <b>{product.hasFilePreview ? "Pratinjau katalog tersedia" : product.previewPath ? product.previewFile : "Belum ada pratinjau"}</b>
+                  <small>{product.hasFilePreview ? `${product.previewPageCount} halaman pratinjau` : product.previewPath ? `Berkas pratinjau • ${product.previewSize || "—"}` : "Tambahkan berkas pratinjau"}</small>
                 </div>
-                <StatusPill status={product.previewFile ? "Siap" : "Belum Lengkap"} />
+                <StatusPill status={product.hasFilePreview || product.previewPath ? "Siap" : "Belum Lengkap"} />
               </div>
             </div>
           </article>

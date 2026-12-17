@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SandboxPaymentController;
 use App\Http\Controllers\UserStateController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,5 +27,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users.index');
     Route::put('/admin/users/{user}/role', [AdminController::class, 'changeRole'])->name('admin.users.role');
     Route::get('/products/{product}/download', [ProductController::class, 'download'])->name('products.download');
+    Route::post('/products/{product}/demo-purchase', [ProductController::class, 'demoPurchase'])->name('products.demo-purchase');
+    Route::post('/products/{product}/sandbox-payment', [SandboxPaymentController::class, 'store'])->name('sandbox-payment.store');
+    Route::get('/sandbox-payments/{orderId}', [SandboxPaymentController::class, 'show'])->name('sandbox-payment.show');
     Route::post('/creator/uploads', [ProductController::class, 'upload'])->name('creator.uploads.store');
 });

@@ -7,8 +7,10 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\EducationalContentSeeder;
 use Database\Seeders\OriginalMaterialSeeder;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -150,6 +152,69 @@ class MarketplaceFlowTest extends TestCase
         $this->actingAs($user)->get('/products/'.$product->id.'/download')->assertForbidden();
     }
 
+    public function test_local_demo_purchase_grants_download_without_enabling_it_in_production(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create(['role' => 'user']);
+        $product = Product::factory()->create([
+            'status' => 'Disetujui',
+            'published' => true,
+            'data' => ['access' => 'Pay-per-download', 'mainPath' => 'products/demo.pdf', 'mainFile' => 'demo.pdf'],
+        ]);
+        Storage::put('products/demo.pdf', 'isi materi');
+        $this->withoutMiddleware(PreventRequestForgery::class);
+
+        $this->actingAs($user)->get('/products/'.$product->id.'/download')->assertForbidden();
+        $this->postJson('/products/'.$product->id.'/demo-purchase')->assertForbidden();
+
+        app()->instance('env', 'local');
+        try {
+            $this->postJson('/products/'.$product->id.'/demo-purchase')->assertOk()->assertJsonPath('library.0', $product->id);
+            $this->actingAs($user->fresh())->get('/products/'.$product->id.'/download')->assertOk()->assertDownload('demo.pdf');
+        } finally {
+            app()->instance('env', 'testing');
+        }
+
+        $this->get('/products/'.$product->id.'/download')->assertForbidden();
+    }
+
+    public function test_sandbox_qris_grants_access_only_after_verified_settlement(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $product = Product::factory()->create([
+            'status' => 'Disetujui', 'published' => true,
+            'data' => ['access' => 'Pay-per-download', 'price' => 35000],
+        ]);
+        $this->withoutMiddleware(PreventRequestForgery::class);
+        config(['services.midtrans.sandbox_server_key' => 'SB-Mid-server-test']);
+        $orderId = '';
+        $status = 'pending';
+        Http::fake(function ($request) use (&$orderId, &$status) {
+            if (str_ends_with($request->url(), '/charge')) {
+                $orderId = $request['transaction_details']['order_id'];
+
+                return Http::response(['actions' => [['name' => 'generate-qr-code', 'url' => 'https://api.sandbox.midtrans.com/v2/qris/example/qr-code']]], 201);
+            }
+
+            return Http::response(['order_id' => $orderId, 'gross_amount' => '35000.00', 'transaction_status' => $status]);
+        });
+
+        app()->instance('env', 'local');
+        try {
+            config(['services.midtrans.sandbox_server_key' => '']);
+            $this->actingAs($user)->postJson('/products/'.$product->id.'/sandbox-payment')->assertStatus(503);
+            config(['services.midtrans.sandbox_server_key' => 'SB-Mid-server-test']);
+            $this->actingAs($user)->postJson('/products/'.$product->id.'/sandbox-payment')->assertOk()->assertJsonPath('orderId', $orderId);
+            $this->actingAs($user->fresh())->getJson('/sandbox-payments/'.$orderId)->assertOk()->assertJsonPath('status', 'pending')->assertJsonCount(0, 'library');
+            $status = 'settlement';
+            $this->actingAs($user->fresh())->getJson('/sandbox-payments/'.$orderId)->assertOk()->assertJsonPath('library.0', $product->id);
+            $otherUser = User::factory()->create(['role' => 'user']);
+            $this->actingAs($otherUser)->getJson('/sandbox-payments/'.$orderId)->assertNotFound();
+        } finally {
+            app()->instance('env', 'testing');
+        }
+    }
+
     public function test_module_cannot_be_submitted_as_free(): void
     {
         $creator = User::factory()->create(['role' => 'creator']);
@@ -186,6 +251,7 @@ class MarketplaceFlowTest extends TestCase
         $product = Product::query()->where('title', 'Modul Pecahan dalam Kehidupan Sehari-hari')->firstOrFail();
         $this->assertArrayNotHasKey('learningContent', $product->data);
         $this->assertSame('PNG', $product->data['format']);
+        $this->assertFalse($product->data['editable']);
         $this->assertSame('Modul', $product->data['type']);
         $this->assertSame('Pay-per-download', $product->data['access']);
         $this->assertSame(55000, $product->data['price']);
@@ -206,6 +272,9 @@ class MarketplaceFlowTest extends TestCase
         $publicModule = collect($response->json('products'))->firstWhere('title', $product->title);
         $this->assertTrue($publicModule['hasFilePreview']);
         $this->assertSame(1, $publicModule['previewPageCount']);
+        $this->assertFalse($publicModule['editable']);
+        $designModule = collect($response->json('products'))->firstWhere('title', 'Modul Dasar Desain Produk Digital');
+        $this->assertSame('Modul Pelatihan Digital & Teknologi', $designModule['fileTitle']);
         $this->get('/products/'.$product->id.'/preview/1')->assertOk();
         $this->get('/products/'.$product->id.'/preview/2')->assertNotFound();
 

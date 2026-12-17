@@ -44,8 +44,12 @@ class OriginalMaterialSeeder extends Seeder
             $details['mainFile'] = $material['filename'];
             $details['mainSize'] = number_format(filesize($source) / 1024, 1, ',', '').' KB';
             $details['format'] = $material['format'];
+            $details['editable'] = false;
             $details['pages'] = $material['pages'];
             $details['previewPageCount'] = $material['previewPages'];
+            if ($material['title'] === 'Modul Dasar Desain Produk Digital') {
+                $details['fileTitle'] = 'Modul Pelatihan Digital & Teknologi';
+            }
             $product->update(['data' => $details]);
         }
     }

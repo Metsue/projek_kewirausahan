@@ -7,6 +7,7 @@
     <meta name="description" content="EduKit Banua: media pembelajaran terkurasi dari pendidik untuk pendidik.">
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <title>EduKit Banua</title>
+    @viteReactRefresh
     @vite('resources/js/main.tsx')
 </head>
 <body>

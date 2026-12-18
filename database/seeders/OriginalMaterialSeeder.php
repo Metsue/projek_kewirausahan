@@ -26,7 +26,8 @@ class OriginalMaterialSeeder extends Seeder
             $extension = strtolower($material['format']);
             $path = $directory.'/main/original-'.$product->id.'.'.$extension;
             $oldPath = $directory.'/main/edukit-'.$product->id.'.html';
-            if (! empty($details['mainPath']) && ! in_array($details['mainPath'], [$path, $oldPath], true)) {
+            $previousImagePath = $directory.'/main/original-'.$product->id.'.png';
+            if (! empty($details['mainPath']) && ! in_array($details['mainPath'], [$path, $oldPath, $previousImagePath], true)) {
                 continue;
             }
 

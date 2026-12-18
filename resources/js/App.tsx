@@ -761,6 +761,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!ready || page !== "catalog" || (role !== null && role !== "user")) return;
+
+    let active = true;
+    const refreshProducts = () => {
+      if (document.hidden) return;
+      api<{ products: Product[] }>("/marketplace/data", { cache: "no-store" })
+        .then((data) => { if (active) setProducts(data.products); })
+        .catch(() => {});
+    };
+    refreshProducts();
+    const timer = window.setInterval(refreshProducts, 15000);
+    window.addEventListener("focus", refreshProducts);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshProducts);
+    };
+  }, [ready, page, role]);
+
+  useEffect(() => {
     if (!ready || role !== "user") return;
     const timer = setTimeout(() => {
       api("/account/state", {
@@ -1752,11 +1772,11 @@ function UserDashboard({
       <div className="learning-panels">
         <section className="learning-panel">
           <div className="panel-title"><div><span className="overline">LANJUTKAN BELAJAR</span><h2>Materi terakhir dibuka</h2></div><button onClick={() => go("library")}>Perpustakaan <Icon name="arrow" size={15} /></button></div>
-          {lastOpened ? <button className="last-material" onClick={() => open(lastOpened)}><ProductCover product={lastOpened} small /><span><small>{lastOpened.subject} • {lastOpened.level}</small><strong>{lastOpened.title}</strong><em>Lihat materi <Icon name="arrow" size={15} /></em></span></button> : <div className="panel-empty"><Icon name="book" size={26} /><p>Perpustakaan Anda masih kosong. Mulai dari materi gratis di katalog.</p><button onClick={() => go("catalog")}>Cari materi <Icon name="arrow" size={14} /></button></div>}
+          {lastOpened ? <button className="last-material" onClick={() => open(lastOpened)}><ProductCover product={lastOpened} /><span><small>{lastOpened.subject} • {lastOpened.level}</small><strong>{lastOpened.title}</strong><em>Lihat materi <Icon name="arrow" size={15} /></em></span></button> : <div className="panel-empty"><Icon name="book" size={26} /><p>Perpustakaan Anda masih kosong. Mulai dari materi gratis di katalog.</p><button onClick={() => go("catalog")}>Cari materi <Icon name="arrow" size={14} /></button></div>}
         </section>
         <section className="learning-panel">
           <div className="panel-title"><div><span className="overline">SIMPAN UNTUK NANTI</span><h2>Koleksi favorit</h2></div><button onClick={() => go("favorites")}>Lihat semua <Icon name="arrow" size={15} /></button></div>
-          {favoriteProducts.length ? <div className="favorite-mini-list">{favoriteProducts.map((product) => <button key={product.id} onClick={() => open(product)}><ProductCover product={product} tiny /><span><strong>{product.title}</strong><small>{product.subject} • {product.level}</small></span><Icon name="arrow" size={16} /></button>)}</div> : <div className="panel-empty"><Icon name="star" size={26} /><p>Belum ada favorit. Tandai materi yang menarik saat menjelajahi katalog.</p><button onClick={() => go("catalog")}>Jelajahi katalog <Icon name="arrow" size={14} /></button></div>}
+          {favoriteProducts.length ? <div className="favorite-mini-list">{favoriteProducts.map((product) => <button key={product.id} onClick={() => open(product)}><ProductCover product={product} /><span><strong>{product.title}</strong><small>{product.subject} • {product.level}</small></span><Icon name="arrow" size={16} /></button>)}</div> : <div className="panel-empty"><Icon name="star" size={26} /><p>Belum ada favorit. Tandai materi yang menarik saat menjelajahi katalog.</p><button onClick={() => go("catalog")}>Jelajahi katalog <Icon name="arrow" size={14} /></button></div>}
         </section>
       </div>
       <div className="section-title">
@@ -1894,14 +1914,23 @@ function FilePreview({ product, onAccess, obtained }: { product: Product; onAcce
 }
 
 function MaterialPreview({ product, open }: { product: Product; open?: () => void }) {
+  const hasFilePreview = Boolean(product.hasFilePreview && product.previewPageCount);
   const hasContent = Boolean(product.learningContent?.length);
   const [showContent, setShowContent] = useState(false);
   return (
     <div className="product-preview">
-      {hasContent && <div className="preview-switch" aria-label={`Tampilan ${product.title}`}><button type="button" aria-pressed={!showContent} onClick={() => setShowContent(false)}>Sampul</button><button type="button" aria-pressed={showContent} onClick={() => setShowContent(true)}>Contoh isi</button></div>}
-      <div className={`product-preview-stage${showContent && hasContent ? " shows-content" : ""}`}>
-        {showContent && product.learningContent?.length ? <LessonPage compact section={product.learningContent[0]} subject={product.subject} level={product.level} page={1} total={product.learningContent.length} /> : <ProductCover product={product} />}
-        {open && <button type="button" className="market-cover-link" aria-label={`Lihat detail ${product.title}`} onClick={open} />}
+      <div className="preview-switch" aria-label={`Tampilan ${product.title}`}><button type="button" aria-pressed={!showContent} onClick={() => setShowContent(false)}>Sampul</button><button type="button" aria-pressed={showContent} onClick={() => setShowContent(true)}>Contoh isi</button></div>
+      <div className={`product-preview-stage${showContent ? " shows-content" : ""}`}>
+        {showContent ? (
+          <div className="product-preview-scroll" tabIndex={0} aria-label={`Contoh isi ${product.title}`}>
+            {hasFilePreview ? Array.from({ length: product.previewPageCount ?? 0 }, (_, index) => (
+              <img key={index} src={`/products/${product.id}/preview/${index + 1}`} alt={`Pratinjau ${product.title}, halaman ${index + 1}`} loading="lazy" />
+            )) : hasContent ? product.learningContent?.map((section, index) => (
+              <LessonPage key={index} compact section={section} subject={product.subject} level={product.level} page={index + 1} total={product.learningContent?.length ?? 0} />
+            )) : <p>Contoh isi belum tersedia untuk produk ini.</p>}
+          </div>
+        ) : <ProductCover product={product} />}
+        {open && !showContent && <button type="button" className="market-cover-link" aria-label={`Lihat detail ${product.title}`} onClick={open} />}
       </div>
     </div>
   );
@@ -2036,7 +2065,7 @@ function MarketplaceDetail({
               <Icon name="star" size={17} fill={favorite} /> {favorite ? "Tersimpan" : "Simpan"}
             </button>
           </div>
-          {product.access !== "Gratis" && !obtained && <p className="purchase-disclaimer">Pembayaran digital belum terhubung; akses pembelian tersedia untuk demonstrasi lokal.</p>}
+          {product.access !== "Gratis" && !obtained && <p className="purchase-disclaimer">Belum ada dana yang ditagihkan untuk pembelian ini.</p>}
         </div>
       </div>
       {product.hasFilePreview ? <FilePreview key={product.id} product={product} onAccess={onAccess} obtained={obtained} /> : product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
@@ -2118,7 +2147,7 @@ function UserLibrary({
         <div className="library-list">
           {visible.map((product) => (
             <article key={product.id}>
-              <ProductCover product={product} small />
+              <ProductCover product={product} />
               <div>
                 <div className="market-tags">
                   <span>{product.access}</span>
@@ -2223,7 +2252,7 @@ function Checkout({
       setSandboxPayment(result);
       setState("instructions");
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "QRIS sandbox belum dapat dibuat.");
+      setError(failure instanceof Error ? failure.message : "Kode QRIS belum dapat dibuat.");
     } finally {
       setProcessing(false);
     }
@@ -2278,9 +2307,9 @@ function Checkout({
   return (
     <>
       <WorkspaceHeading
-        eyebrow="PEMBAYARAN PROTOTIPE"
+        eyebrow="PEMBAYARAN"
         title="Selesaikan pembelian"
-        text="Tidak ada pembayaran nyata yang diproses pada demonstrasi ini."
+        text="Pilih metode pembayaran dan periksa rincian pesanan Anda."
       />
       <div className="checkout-grid">
         <section className="checkout-card">
@@ -2311,11 +2340,10 @@ function Checkout({
             <p>Nomor pesanan <strong>{sandboxPayment?.orderId ?? orderNumber}</strong></p>
             <div className="payment-amount"><span>Total pembayaran</span><strong>{rupiah(product.price)}</strong></div>
             {method === "QRIS" && sandboxPayment ? <>
-              <div className="qris-example"><span className="qris-example-label">EduKit <b>Banua</b></span><img className="qris-sandbox-image" src={sandboxPayment.qrUrl} alt="Kode QRIS EduKit Banua Sandbox" /><small>QRIS SANDBOX</small></div>
-              <p>Klik tombol di bawah untuk menyelesaikan pembelian demo.</p>
-            </> : <p>Pilih {method.toLowerCase()} pada aplikasi pembayaran dan periksa nominal yang tertera.</p>}
-            <p className="payment-demo-note">Sandbox: jangan bayar menggunakan aplikasi pembayaran sungguhan.</p>
-            <button className="button wide" disabled={processing} onClick={() => finish("Berhasil")}>{processing ? "Memproses..." : method === "QRIS" ? "Periksa status pembayaran" : "Konfirmasi pembayaran contoh"}</button>
+              <div className="qris-example"><span className="qris-example-label">EduKit <b>Banua</b></span><img className="qris-sandbox-image" src={sandboxPayment.qrUrl} alt="Kode QRIS untuk pengujian" /><small>QRIS untuk pengujian</small></div>
+              <p>Periksa status untuk melanjutkan pembelian.</p>
+            </> : <p>Periksa rincian pesanan sebelum melanjutkan.</p>}
+            <button className="button wide" disabled={processing} onClick={() => finish("Berhasil")}>{processing ? "Memproses..." : method === "QRIS" ? "Periksa status pembayaran" : "Konfirmasi pembayaran"}</button>
           </div>
           {error && <p role="alert">{error}</p>}
           {method !== "QRIS" && <div className="simulation-actions" aria-label="Contoh status pembayaran simulasi">
@@ -2341,6 +2369,7 @@ function Checkout({
             <span>Total</span>
             <strong>{rupiah(product.price)}</strong>
           </div>
+          <p className="payment-note">Tidak ada dana yang ditagihkan.</p>
           <button onClick={() => go("public-detail")}>Batalkan dan kembali</button>
         </aside>
       </div>
@@ -2354,7 +2383,7 @@ function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
       <WorkspaceHeading
         eyebrow="AKTIVITAS PEMBAYARAN"
         title="Riwayat Transaksi"
-        text="Riwayat ini berisi simulasi, bukan pembayaran nyata."
+        text="Lihat status dan rincian pesanan Anda. Tidak ada dana yang ditagihkan."
       />
       <div className="data-table">
         <div className="table-row table-head">
@@ -2384,7 +2413,7 @@ function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
             </span>
             <span>
               <small>Status</small>
-              <StatusPill status={item.status} /> <small>Simulasi</small>
+              <StatusPill status={item.status} />
             </span>
           </div>
         ))}
@@ -2429,7 +2458,7 @@ function PremiumPage({
             <small>{plan.name === "Bulanan" ? "/ bulan" : "/ tahun"}</small>
             <p>{plan.note}</p>
             <ul>
-              <li>10 unduhan Premium / bulan</li>
+              <li>{plan.name === "Bulanan" ? 10 : 15} unduhan Premium / bulan</li>
               <li>Perpustakaan cloud</li>
               <li>Pembaruan materi</li>
             </ul>
@@ -2441,8 +2470,8 @@ function PremiumPage({
           <b>{active ? "Premium sudah aktif" : `Paket ${selected} dipilih`}</b>
           <span>
             {active
-              ? "Kuota bulan ini tersisa 8 dari 10."
-              : "Aktivasi ini adalah simulasi prototipe."}
+              ? "Kuota unduhan belum diterapkan."
+              : "Kuota unduhan yang ditampilkan belum diterapkan."}
           </span>
         </div>
         {!active && (
@@ -3557,7 +3586,6 @@ function PublicInfoPage({ page, go, chooseLogin, chooseRegister }: {
             <div className="guide-intro"><span className="overline">LANGKAH DEMI LANGKAH</span><h2>{guideContent[activeGuide].title}</h2><p>{guideContent[activeGuide].intro}</p><button className="button" onClick={() => chooseLogin(activeGuide)}>Masuk sebagai {activeGuide === "user" ? "pengguna" : activeGuide === "creator" ? "kreator" : "admin"} <Icon name="arrow" size={16} /></button></div>
             <ol className="guide-steps">{guideContent[activeGuide].steps.map(([title, description], index) => <li key={title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ol>
           </div>
-          <p className="guide-note">Pembayaran dan fitur Premium masih dalam tahap demonstrasi. Materi berbayar belum dapat diunduh sampai pembayaran nyata tersedia.</p>
         </section>
       ) : (
         <>
@@ -4216,8 +4244,8 @@ function CreatorLogin({
   const [error, setError] = useState("");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!email.includes("@") || password.length < 6) {
-      setError("Masukkan email yang valid dan kata sandi minimal 6 karakter.");
+    if (!email.includes("@") || password.length < 8) {
+      setError("Masukkan email yang valid dan kata sandi minimal 8 karakter.");
       return;
     }
     try {
@@ -4264,7 +4292,7 @@ function CreatorLogin({
                 type={show ? "text" : "password"}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                placeholder="Minimal 6 karakter"
+                placeholder="Minimal 8 karakter"
               />
               <button type="button" onClick={() => setShow(!show)}>
                 <Icon name="eye" size={17} /> {show ? "Sembunyikan" : "Lihat"}
@@ -4631,39 +4659,6 @@ function Dashboard({
       </section>
 
       <div className="dashboard-grid">
-        <section className="panel recent-panel">
-          <PanelHeading
-            eyebrow="Karya Anda"
-            title="Aktivitas Produk Terbaru"
-            action={
-              <button onClick={() => go("products")}>
-                Lihat semua <Icon name="arrow" size={15} />
-              </button>
-            }
-          />
-          <div className="recent-products">
-            {recent.map((product) => (
-              <article key={product.id}>
-                <ProductCover product={product} small />
-                <div>
-                  <StatusPill status={product.status} />
-                  <h3>{product.title}</h3>
-                  <p>
-                    {product.type} • {product.level} • {product.subject}
-                  </p>
-                  <small>
-                    {product.submitted === "Belum diajukan"
-                      ? "Tersimpan sebagai draft"
-                      : `Diajukan ${product.submitted}`}
-                  </small>
-                </div>
-                <button className="button secondary compact" onClick={() => openProduct(product)}>
-                  Lihat Detail <Icon name="arrow" size={14} />
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
         <aside className="panel revenue-panel">
           <PanelHeading eyebrow="Bagi hasil transparan" title="Ringkasan Pendapatan" />
           <div className="revenue-total">
@@ -4701,6 +4696,39 @@ function Dashboard({
             Lihat Penjualan & Pendapatan <Icon name="arrow" size={14} />
           </button>
         </aside>
+        <section className="panel recent-panel">
+          <PanelHeading
+            eyebrow="Karya Anda"
+            title="Aktivitas Produk Terbaru"
+            action={
+              <button onClick={() => go("products")}>
+                Lihat semua <Icon name="arrow" size={15} />
+              </button>
+            }
+          />
+          <div className="recent-products">
+            {recent.map((product) => (
+              <article key={product.id}>
+                <ProductCover product={product} />
+                <div>
+                  <StatusPill status={product.status} />
+                  <h3>{product.title}</h3>
+                  <p>
+                    {product.type} • {product.level} • {product.subject}
+                  </p>
+                  <small>
+                    {product.submitted === "Belum diajukan"
+                      ? "Tersimpan sebagai draft"
+                      : `Diajukan ${product.submitted}`}
+                  </small>
+                </div>
+                <button className="button secondary compact" onClick={() => openProduct(product)}>
+                  Lihat Detail <Icon name="arrow" size={14} />
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
       </div>
 
       <section className="quick-actions">
@@ -4897,7 +4925,7 @@ function Products({
           {filtered.map((product) => (
             <article className="product-row" key={product.id}>
               <div className="product-cell">
-                <ProductCover product={product} tiny />
+                <ProductCover product={product} />
                 <div>
                   <b>{product.title}</b>
                   <small>
@@ -4999,7 +5027,7 @@ function AddProduct({
             serta lisensi sebelum produk dapat diterbitkan.
           </p>
           <div className="success-product">
-            <ProductCover product={productFromForm(form)} tiny />
+            <ProductCover product={productFromForm(form)} />
             <div>
               <b>{form.title}</b>
               <small>Status: Menunggu Kurasi</small>
@@ -6210,7 +6238,7 @@ function History({
                 className={`history-card ${expanded === entry.id ? "expanded" : ""}`}
                 key={entry.id}
               >
-                {product && <ProductCover product={product} tiny />}
+                {product && <ProductCover product={product} />}
                 <div className="history-product">
                   <StatusPill status={entry.decision} />
                   <h3>{entry.product}</h3>

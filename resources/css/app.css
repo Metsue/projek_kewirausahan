@@ -5605,6 +5605,11 @@ select {
   border: 2px solid var(--gold);
   box-shadow: var(--soft-shadow);
 }
+.plan-card:hover,
+.plan-card:focus-visible {
+  border-color: var(--gold);
+  box-shadow: var(--soft-shadow);
+}
 .plan-card > span {
   color: var(--green);
   display: block;
@@ -5654,6 +5659,12 @@ select {
 }
 .premium-confirm span {
   color: var(--muted);
+  font-size: var(--text-xs);
+}
+.premium-error {
+  max-width: 800px;
+  margin: 12px auto;
+  color: #a3362e;
   font-size: var(--text-xs);
 }
 .review-layout {
@@ -6037,6 +6048,26 @@ select {
 .catalog-admin-table .table-row,
 .user-admin-table .table-row {
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.9fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 0.85fr) minmax(0, 0.7fr);
+}
+.user-admin-table .table-row {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(0, 0.65fr) minmax(180px, 1fr);
+}
+.user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.user-actions .delete-account {
+  color: #a3362e;
+  border-color: #efd3ce;
+}
+.user-actions .delete-account:hover {
+  background: #fff2ef;
+}
+.creator-admin-list {
+  display: grid;
+  gap: 16px;
 }
 .creator-admin-card {
   padding: 25px;

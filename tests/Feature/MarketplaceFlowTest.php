@@ -152,6 +152,107 @@ class MarketplaceFlowTest extends TestCase
         $this->actingAs($user)->get('/products/'.$product->id.'/download')->assertForbidden();
     }
 
+    public function test_local_premium_subscription_grants_only_its_monthly_module_quota(): void
+    {
+        Storage::fake('local');
+        $user = User::factory()->create(['role' => 'user']);
+        $otherUser = User::factory()->create(['role' => 'user']);
+        $modules = collect(range(1, 4))->map(function (int $number): Product {
+            $path = 'products/premium-module-'.$number.'.pdf';
+            Storage::put($path, 'Isi modul '.$number);
+
+            return Product::factory()->create([
+                'status' => 'Disetujui',
+                'published' => true,
+                'data' => ['type' => 'Modul', 'access' => 'Pay-per-download', 'mainPath' => $path, 'mainFile' => 'modul-'.$number.'.pdf'],
+            ]);
+        });
+        $worksheet = Product::factory()->create([
+            'status' => 'Disetujui',
+            'published' => true,
+            'data' => ['type' => 'LKPD Interaktif', 'access' => 'Pay-per-download', 'mainPath' => 'products/worksheet.pdf'],
+        ]);
+        Storage::put('products/worksheet.pdf', 'Isi LKPD');
+        $this->withoutMiddleware(PreventRequestForgery::class);
+
+        $this->actingAs($user)->postJson('/premium/activate', ['plan' => 'Bulanan'])->assertForbidden();
+        $this->actingAs($user)->putJson('/account/state', ['premiumSubscription' => ['limit' => 999]])->assertOk();
+        $this->assertArrayNotHasKey('premiumSubscription', $user->fresh()->state ?? []);
+
+        app()->instance('env', 'local');
+        try {
+            $this->actingAs($user)->postJson('/premium/activate', ['plan' => 'Bulanan'])
+                ->assertOk()->assertJsonPath('subscription.limit', 3)
+                ->assertJsonPath('subscription.price', 90000);
+            $this->postJson('/premium/activate', ['plan' => 'Bulanan'])->assertStatus(409);
+            $this->postJson('/products/'.$worksheet->id.'/premium-access')->assertNotFound();
+            $this->get('/products/'.$modules[0]->id.'/download')->assertForbidden();
+            foreach ($modules->take(3) as $module) {
+                $this->actingAs($user->fresh())->postJson('/products/'.$module->id.'/premium-access')->assertOk();
+            }
+            $this->actingAs($user->fresh())->postJson('/products/'.$modules[0]->id.'/premium-access')
+                ->assertOk()->assertJsonCount(3, 'subscription.productIds');
+            $this->actingAs($user->fresh())->postJson('/products/'.$modules[3]->id.'/premium-access')->assertForbidden();
+            $this->actingAs($user->fresh())->get('/products/'.$modules[0]->id.'/download')->assertOk()->assertDownload('modul-1.pdf');
+            $this->actingAs($otherUser)->get('/products/'.$modules[0]->id.'/download')->assertForbidden();
+
+            $state = $user->fresh()->state;
+            $state['premiumSubscription']['month'] = now()->subMonth()->format('Y-m');
+            $user->state = $state;
+            $user->save();
+            $this->actingAs($user->fresh())->postJson('/products/'.$modules[3]->id.'/premium-access')
+                ->assertOk()->assertJsonCount(1, 'subscription.productIds');
+            $this->actingAs($user->fresh())->get('/products/'.$modules[0]->id.'/download')->assertOk();
+
+            $state = $user->fresh()->state;
+            $state['premiumSubscription']['expiresAt'] = now()->subDay()->toIso8601String();
+            $user->state = $state;
+            $user->save();
+            $this->actingAs($user->fresh())->get('/products/'.$modules[0]->id.'/download')->assertForbidden();
+        } finally {
+            app()->instance('env', 'testing');
+        }
+
+        $this->actingAs($user->fresh())->get('/products/'.$modules[0]->id.'/download')->assertForbidden();
+    }
+
+    public function test_annual_premium_has_a_distinct_module_quota(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $this->withoutMiddleware(PreventRequestForgery::class);
+
+        app()->instance('env', 'local');
+        try {
+            $this->actingAs($user)->postJson('/premium/activate', ['plan' => 'Tahunan'])
+                ->assertOk()->assertJsonPath('subscription.limit', 12)
+                ->assertJsonPath('subscription.price', 899000);
+        } finally {
+            app()->instance('env', 'testing');
+        }
+    }
+
+    public function test_admin_can_delete_non_admin_accounts_and_their_products(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => 'admin', 'is_admin' => true]);
+        $creator = User::factory()->create(['name' => 'editor', 'role' => 'creator']);
+        $buyer = User::factory()->create(['role' => 'user']);
+        $product = Product::factory()->create(['creator_id' => $creator->id, 'status' => 'Menunggu Kurasi', 'title' => 'Produk Editor']);
+        Storage::put('products/'.$creator->id.'/main/editor.pdf', 'Isi editor');
+
+        $this->actingAs($creator)->deleteJson('/admin/users/'.$buyer->id)->assertForbidden();
+        $this->actingAs($admin)->deleteJson('/admin/users/'.$admin->id)->assertForbidden();
+        $this->getJson('/marketplace/data')->assertJsonFragment(['creatorName' => 'editor']);
+        $this->getJson('/admin/users')->assertOk()->assertJsonFragment(['productCount' => 1]);
+
+        $this->deleteJson('/admin/users/'.$buyer->id)->assertOk()->assertJsonPath('deletedId', $buyer->id);
+        $this->assertDatabaseMissing('users', ['id' => $buyer->id]);
+        $this->deleteJson('/admin/users/'.$creator->id)->assertOk()->assertJsonPath('deletedProducts', 1);
+        $this->assertDatabaseMissing('products', ['id' => $product->id]);
+        $this->assertDatabaseMissing('users', ['id' => $creator->id]);
+        Storage::assertMissing('products/'.$creator->id.'/main/editor.pdf');
+    }
+
     public function test_local_demo_purchase_grants_download_without_enabling_it_in_production(): void
     {
         Storage::fake('local');
@@ -250,7 +351,7 @@ class MarketplaceFlowTest extends TestCase
 
         $product = Product::query()->where('title', 'Modul Pecahan dalam Kehidupan Sehari-hari')->firstOrFail();
         $this->assertArrayNotHasKey('learningContent', $product->data);
-        $this->assertSame('PNG', $product->data['format']);
+        $this->assertSame('PDF', $product->data['format']);
         $this->assertFalse($product->data['editable']);
         $this->assertSame('Modul', $product->data['type']);
         $this->assertSame('Pay-per-download', $product->data['access']);
@@ -275,6 +376,7 @@ class MarketplaceFlowTest extends TestCase
         $this->assertFalse($publicModule['editable']);
         $designModule = collect($response->json('products'))->firstWhere('title', 'Modul Dasar Desain Produk Digital');
         $this->assertSame('Modul Pelatihan Digital & Teknologi', $designModule['fileTitle']);
+        $this->assertSame('Modul', $designModule['type']);
         $this->get('/products/'.$product->id.'/preview/1')->assertOk();
         $this->get('/products/'.$product->id.'/preview/2')->assertNotFound();
 
@@ -290,11 +392,10 @@ class MarketplaceFlowTest extends TestCase
         $this->actingAs($user)->putJson('/account/state', [
             'favorites' => [],
             'library' => [$product->id, $freeProduct->id],
-            'premium' => false,
         ])->assertOk();
         $this->get('/products/'.$product->id.'/download')->assertForbidden();
         $response = $this->get('/products/'.$freeProduct->id.'/download')->assertOk()->assertDownload($freeProduct->data['mainFile']);
-        $this->assertSame(file_get_contents(database_path('seeders/assets/Infografik Siklus Air.png')), $response->streamedContent());
+        $this->assertSame(file_get_contents(database_path('seeders/assets/Infografik Siklus Air.pdf')), $response->streamedContent());
     }
 
     public function test_original_material_seeder_uses_local_ids_and_preserves_uploaded_replacements(): void
@@ -313,6 +414,11 @@ class MarketplaceFlowTest extends TestCase
             'title' => 'Poster Edukasi Perubahan Iklim',
             'data' => ['mainPath' => 'products/'.$creator->id.'/main/uploaded.pdf'],
         ]);
+        $module = Product::factory()->create([
+            'creator_id' => $creator->id,
+            'title' => 'Modul Pecahan dalam Kehidupan Sehari-hari',
+            'data' => ['type' => 'LKPD Interaktif'],
+        ]);
 
         $this->seed(OriginalMaterialSeeder::class);
         $this->seed(OriginalMaterialSeeder::class);
@@ -323,6 +429,7 @@ class MarketplaceFlowTest extends TestCase
         Storage::assertExists($product->data['mainPath']);
         Storage::assertExists('products/'.$creator->id.'/preview/preview-'.$product->id.'-3.png');
         $this->assertSame(['mainPath' => 'products/'.$creator->id.'/main/uploaded.pdf'], $uploaded->fresh()->data);
+        $this->assertSame('Modul', $module->fresh()->data['type']);
     }
 
     public function test_demo_material_upgrade_replaces_old_content_and_download_together(): void

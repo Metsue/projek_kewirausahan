@@ -80,6 +80,7 @@ type Product = {
   license: string;
   adminNote?: string;
   creatorName?: string;
+  creatorId?: number;
   fileTitle?: string;
   learningContent?: LearningSection[];
   sampleOnly?: boolean;
@@ -156,6 +157,17 @@ type Transaction = {
   amount: number;
   status: "Berhasil" | "Menunggu" | "Gagal";
   kind: "Produk" | "Premium";
+};
+
+type PremiumSubscription = {
+  plan: "Bulanan" | "Tahunan";
+  price: number;
+  limit: number;
+  startedAt: string;
+  expiresAt: string;
+  month: string;
+  productIds: number[];
+  claimedProductIds: number[];
 };
 
 type Review = {
@@ -717,7 +729,9 @@ function App() {
       date: "18 Mei 2025",
     },
   ]);
-  const [premium, setPremium] = useState(false);
+  const [premiumSubscription, setPremiumSubscription] = useState<PremiumSubscription | null>(null);
+  const [premiumDemoAvailable, setPremiumDemoAvailable] = useState(false);
+  const premium = Boolean(premiumDemoAvailable && premiumSubscription && new Date(premiumSubscription.expiresAt).getTime() > Date.now());
   const [sales, setSales] = useState<Sale[]>(initialSales);
   const [creatorCount, setCreatorCount] = useState(0);
 
@@ -731,6 +745,7 @@ function App() {
       sales: Sale[];
       creatorCount: number;
       state: Record<string, unknown>;
+      premiumDemoAvailable: boolean;
     }>("/marketplace/data");
     setCurrentUser(data.user);
     setProfileDetails({
@@ -748,7 +763,19 @@ function App() {
     setRecentViewedId((data.state.recentViewedId as number | null) ?? null);
     setTransactions((data.state.transactions as Transaction[]) ?? []);
     setReviews((data.state.reviews as Review[]) ?? []);
-    setPremium((data.state.premium as boolean) ?? false);
+    let subscription = (data.state.premiumSubscription as PremiumSubscription | null) ?? null;
+    if (!subscription && data.user?.role === "user" && data.premiumDemoAvailable && data.state.premium === true) {
+      const previousTransaction = ((data.state.transactions as Transaction[] | undefined) ?? []).find((transaction) => transaction.kind === "Premium");
+      const plan = previousTransaction?.item.includes("Tahunan") ? "Tahunan" : "Bulanan";
+      try {
+        const upgrade = await api<{ subscription: PremiumSubscription }>("/premium/activate", { method: "POST", body: JSON.stringify({ plan }) });
+        subscription = upgrade.subscription;
+      } catch {
+        setToast("Status Premium lama belum dapat diperbarui. Coba muat ulang halaman.");
+      }
+    }
+    setPremiumSubscription(subscription);
+    setPremiumDemoAvailable(data.premiumDemoAvailable);
     setReady(true);
     return data.user;
   };
@@ -785,11 +812,11 @@ function App() {
     const timer = setTimeout(() => {
       api("/account/state", {
         method: "PUT",
-        body: JSON.stringify({ favorites, library, recentViewedId, transactions, reviews, premium }),
+        body: JSON.stringify({ favorites, library, recentViewedId, transactions, reviews }),
       }).catch(() => setToast("Perubahan akun belum tersimpan. Periksa koneksi."));
     }, 400);
     return () => clearTimeout(timer);
-  }, [ready, role, favorites, library, recentViewedId, transactions, reviews, premium]);
+  }, [ready, role, favorites, library, recentViewedId, transactions, reviews]);
 
   useEffect(() => {
     const onHash = () => {
@@ -1179,7 +1206,9 @@ function App() {
         reviews={reviews}
         setReviews={setReviews}
         premium={premium}
-        setPremium={setPremium}
+        premiumDemoAvailable={premiumDemoAvailable}
+        premiumSubscription={premiumSubscription}
+        setPremiumSubscription={setPremiumSubscription}
         sales={sales}
         setSales={setSales}
         notify={setToast}
@@ -1208,6 +1237,7 @@ function App() {
         currentUser={currentUser}
         updateProfile={updateProfile}
         creatorCount={creatorCount}
+        setCreatorCount={setCreatorCount}
         page={page}
         go={go}
         products={products}
@@ -1475,7 +1505,9 @@ function UserWorkspace({
   reviews,
   setReviews,
   premium,
-  setPremium,
+  premiumDemoAvailable,
+  premiumSubscription,
+  setPremiumSubscription,
   sales,
   setSales,
   notify,
@@ -1502,7 +1534,9 @@ function UserWorkspace({
   reviews: Review[];
   setReviews: (items: Review[]) => void;
   premium: boolean;
-  setPremium: (value: boolean) => void;
+  premiumDemoAvailable: boolean;
+  premiumSubscription: PremiumSubscription | null;
+  setPremiumSubscription: (value: PremiumSubscription | null) => void;
   sales: Sale[];
   setSales: (items: Sale[]) => void;
   notify: (message: string) => void;
@@ -1523,12 +1557,24 @@ function UserWorkspace({
     );
     notify(favorites.includes(id) ? "Dihapus dari favorit" : "Disimpan ke favorit");
   };
-  const startAccess = (product: Product) => {
+  const startAccess = async (product: Product) => {
     if ((product.access === "Gratis" && library.includes(product.id)) || demoPurchases.includes(product.id)) return go("library");
     if (product.access === "Gratis") {
       setLibrary([...library, product.id]);
       notify("Materi gratis ditambahkan ke perpustakaan");
       return go("library");
+    }
+    if (premium && product.type === "Modul") {
+      try {
+        const result = await api<{ library: number[]; subscription: PremiumSubscription }>(`/products/${product.id}/premium-access`, { method: "POST" });
+        setLibrary(result.library);
+        setPremiumSubscription(result.subscription);
+        notify("Modul siap diunduh tanpa biaya tambahan dengan Premium.");
+        return go("library");
+      } catch (error) {
+        notify(error instanceof Error ? error.message : "Akses Premium belum tersedia.");
+        return;
+      }
     }
     go("checkout");
   };
@@ -1563,6 +1609,7 @@ function UserWorkspace({
         favorite={favorites.includes(selected.id)}
         onFavorite={() => toggleFavorite(selected.id)}
         onAccess={() => startAccess(selected)}
+        premiumEligible={premium && selected.type === "Modul"}
         back={() => go("catalog")}
         obtained={(selected.access === "Gratis" && library.includes(selected.id)) || demoPurchases.includes(selected.id)}
         review={() => go("review")}
@@ -1573,6 +1620,8 @@ function UserWorkspace({
       <UserLibrary
         products={published.filter((product) => library.includes(product.id))}
         demoPurchases={demoPurchases}
+        premiumSubscription={premiumSubscription}
+        setPremiumSubscription={setPremiumSubscription}
         open={open}
         notify={notify}
         go={go}
@@ -1620,20 +1669,23 @@ function UserWorkspace({
     content = (
       <PremiumPage
         active={premium}
-        activate={(plan, price) => {
-          setPremium(true);
+        demoAvailable={premiumDemoAvailable}
+        subscription={premiumSubscription}
+        activate={async (plan) => {
+          const response = await api<{ subscription: PremiumSubscription }>("/premium/activate", { method: "POST", body: JSON.stringify({ plan }) });
+          setPremiumSubscription(response.subscription);
           setTransactions([
             {
               id: `SUB-${Date.now().toString().slice(-8)}`,
               item: `Premium ${plan}`,
               date: "Hari ini",
-              amount: price,
+              amount: response.subscription.price,
               status: "Berhasil",
               kind: "Premium",
             },
             ...transactions,
           ]);
-          notify(`Simulasi Premium ${plan} aktif pada akun demo`);
+          notify(`Simulasi Premium ${plan} aktif. Kuota modul siap digunakan.`);
         }}
       />
     );
@@ -1991,6 +2043,7 @@ function MarketplaceDetail({
   onAccess,
   back,
   obtained,
+  premiumEligible,
   review,
 }: {
   product: Product;
@@ -2000,6 +2053,7 @@ function MarketplaceDetail({
   onAccess: () => void;
   back: () => void;
   obtained?: boolean;
+  premiumEligible?: boolean;
   review?: () => void;
 }) {
   return (
@@ -2056,7 +2110,7 @@ function MarketplaceDetail({
                 ? "Buka Perpustakaan"
                 : product.access === "Gratis"
                   ? "Dapatkan Gratis"
-                  : "Beli Sekarang"}
+                  : premiumEligible ? "Unduh Gratis dengan Premium" : "Beli Sekarang"}
             </button>
             <button
               className={favorite ? "detail-favorite active" : "detail-favorite"}
@@ -2065,7 +2119,7 @@ function MarketplaceDetail({
               <Icon name="star" size={17} fill={favorite} /> {favorite ? "Tersimpan" : "Simpan"}
             </button>
           </div>
-          {product.access !== "Gratis" && !obtained && <p className="purchase-disclaimer">Belum ada dana yang ditagihkan untuk pembelian ini.</p>}
+          {product.access !== "Gratis" && !obtained && <p className="purchase-disclaimer">{premiumEligible ? "Termasuk kuota modul Premium bulan ini, tanpa biaya per modul." : "Belum ada dana yang ditagihkan untuk pembelian ini."}</p>}
         </div>
       </div>
       {product.hasFilePreview ? <FilePreview key={product.id} product={product} onAccess={onAccess} obtained={obtained} /> : product.learningContent?.length ? <MaterialReader key={product.id} title={product.title} subject={product.subject} level={product.level} sections={product.learningContent} /> : null}
@@ -2104,12 +2158,16 @@ function MarketplaceDetail({
 function UserLibrary({
   products,
   demoPurchases,
+  premiumSubscription,
+  setPremiumSubscription,
   open,
   notify,
   go,
 }: {
   products: Product[];
   demoPurchases: number[];
+  premiumSubscription: PremiumSubscription | null;
+  setPremiumSubscription: (value: PremiumSubscription) => void;
   open: (p: Product) => void;
   notify: (m: string) => void;
   go: (p: Page) => void;
@@ -2154,7 +2212,7 @@ function UserLibrary({
                   <span>{product.format}</span>
                 </div>
                 <h3>{product.title}</h3>
-                <p>{product.access === "Gratis" ? "Materi gratis • Tersedia di perpustakaan" : demoPurchases.includes(product.id) ? "Materi tersedia untuk diunduh" : "Akses unduhan belum tersedia"}</p>
+                <p>{product.access === "Gratis" ? "Materi gratis • Tersedia di perpustakaan" : demoPurchases.includes(product.id) ? "Materi tersedia untuk diunduh" : product.type === "Modul" && premiumSubscription ? "Modul Premium • akses mengikuti masa langganan dan kuota" : "Akses unduhan belum tersedia"}</p>
               </div>
               <div className="library-actions">
                 <button className="button secondary compact" onClick={() => open(product)}>
@@ -2162,13 +2220,22 @@ function UserLibrary({
                 </button>
                 <button
                   className="button compact"
-                  onClick={() => {
-                    if (product.access !== "Gratis" && !demoPurchases.includes(product.id)) {
-                      notify("Unduhan berbayar memerlukan integrasi pembayaran nyata.");
-                    } else if (product.mainPath) {
+                  onClick={async () => {
+                    if (!product.mainPath) return notify("Berkas produk belum tersedia untuk diunduh.");
+                    if (product.access === "Gratis" || demoPurchases.includes(product.id)) {
                       window.location.href = `/products/${product.id}/download`;
-                    } else {
-                      notify("Berkas produk contoh belum tersedia untuk diunduh.");
+                      return;
+                    }
+                    if (product.type !== "Modul" || !premiumSubscription || new Date(premiumSubscription.expiresAt).getTime() <= Date.now()) {
+                      notify("Langganan Premium aktif diperlukan untuk mengunduh modul ini.");
+                      return go("premium");
+                    }
+                    try {
+                      const result = await api<{ subscription: PremiumSubscription }>(`/products/${product.id}/premium-access`, { method: "POST" });
+                      setPremiumSubscription(result.subscription);
+                      window.location.href = `/products/${product.id}/download`;
+                    } catch (error) {
+                      notify(error instanceof Error ? error.message : "Unduhan Premium belum tersedia.");
                     }
                   }}
                 >
@@ -2424,28 +2491,34 @@ function TransactionHistory({ transactions }: { transactions: Transaction[] }) {
 
 function PremiumPage({
   active,
+  demoAvailable,
+  subscription,
   activate,
 }: {
   active: boolean;
-  activate: (plan: string, price: number) => void;
+  demoAvailable: boolean;
+  subscription: PremiumSubscription | null;
+  activate: (plan: "Bulanan" | "Tahunan") => Promise<void>;
 }) {
   const [selected, setSelected] = useState<"Bulanan" | "Tahunan">("Tahunan");
+  const [processing, setProcessing] = useState(false);
+  const [error, setError] = useState("");
+  const used = subscription?.month === new Date().toISOString().slice(0, 7) ? subscription.productIds.length : 0;
   return (
     <>
       <section className="premium-hero">
         <span className="overline">EDUKIT PREMIUM</span>
-        <h1>Lebih banyak pilihan untuk pembelajaran yang terus berkembang.</h1>
+        <h1>Unduh modul berbayar tanpa biaya per modul.</h1>
         <p>
-          Akses koleksi Premium terpilih, penyimpanan cloud, dan pembaruan materi dengan kuota
-          unduhan bulanan yang jelas.
+          Langganan Premium memberi akses unduh modul di katalog selama masa aktif. Kuota berlaku untuk modul baru setiap bulan kalender; modul yang sudah diambil dapat diunduh ulang tanpa mengurangi kuota.
         </p>
         {active && <StatusPill status="Aktif" />}
       </section>
       <div className="plan-grid">
         {(
           [
-            { name: "Bulanan", price: 29000, note: "Fleksibel setiap bulan" },
-            { name: "Tahunan", price: 249000, note: "Hemat Rp99.000 per tahun" },
+            { name: "Bulanan", price: 90000, note: "Aktif 1 bulan • cocok untuk kebutuhan sesekali", limit: 3 },
+            { name: "Tahunan", price: 899000, note: "Sekitar Rp74.917/bulan • hemat Rp181.000 dibanding 12 paket bulanan", limit: 12 },
           ] as const
         ).map((plan) => (
           <button
@@ -2458,31 +2531,39 @@ function PremiumPage({
             <small>{plan.name === "Bulanan" ? "/ bulan" : "/ tahun"}</small>
             <p>{plan.note}</p>
             <ul>
-              <li>{plan.name === "Bulanan" ? 10 : 15} unduhan Premium / bulan</li>
-              <li>Perpustakaan cloud</li>
-              <li>Pembaruan materi</li>
+              <li>Ambil {plan.limit} modul baru / bulan kalender tanpa biaya tambahan</li>
+              <li>Unduh ulang modul yang sama selama masa aktif</li>
+              <li>Akses ke semua modul berbayar yang sudah terbit</li>
             </ul>
           </button>
         ))}
       </div>
       <div className="premium-confirm">
         <div>
-          <b>{active ? "Premium sudah aktif" : `Paket ${selected} dipilih`}</b>
+          <b>{active ? `Premium ${subscription?.plan} aktif` : `Paket ${selected} dipilih`}</b>
           <span>
             {active
-              ? "Kuota unduhan belum diterapkan."
-              : "Kuota unduhan yang ditampilkan belum diterapkan."}
+              ? `Sisa ${Math.max(0, (subscription?.limit ?? 0) - used)} dari ${subscription?.limit} modul baru bulan ini. Berlaku sampai ${new Date(subscription!.expiresAt).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}.`
+              : demoAvailable ? "Aktivasi saat ini merupakan simulasi lokal. Tidak ada pembayaran nyata atau perpanjangan otomatis." : "Aktivasi Premium belum tersedia di lingkungan ini karena pembayaran langganan nyata belum terhubung."}
           </span>
         </div>
         {!active && (
           <button
             className="button gold"
-            onClick={() => activate(selected, selected === "Bulanan" ? 29000 : 249000)}
+            disabled={processing || !demoAvailable}
+            onClick={async () => {
+              setError("");
+              setProcessing(true);
+              try { await activate(selected); }
+              catch (failure) { setError(failure instanceof Error ? failure.message : "Aktivasi Premium gagal."); }
+              finally { setProcessing(false); }
+            }}
           >
-            Aktifkan Premium
+            {processing ? "Mengaktifkan..." : "Aktifkan Simulasi Premium"}
           </button>
         )}
       </div>
+      {error && <p className="premium-error" role="alert">{error}</p>}
     </>
   );
 }
@@ -2581,6 +2662,7 @@ function AdminWorkspace({
   currentUser,
   updateProfile,
   creatorCount,
+  setCreatorCount,
   page,
   go,
   products,
@@ -2596,6 +2678,7 @@ function AdminWorkspace({
   currentUser: CurrentUser | null;
   updateProfile: (details: { name: string; email: string; profession?: string; bio?: string }) => Promise<void>;
   creatorCount: number;
+  setCreatorCount: (value: number) => void;
   page: Page;
   go: (p: Page) => void;
   products: Product[];
@@ -2645,7 +2728,10 @@ function AdminWorkspace({
     content = <CatalogManagement products={products} setProducts={setProducts} notify={notify} />;
   else if (page === "creators") content = <CreatorData products={products} history={history} />;
   else if (page === "admin-history") content = <AdminHistory history={history} />;
-  else if (page === "users") content = <UserManagement notify={notify} />;
+  else if (page === "users") content = <UserManagement notify={notify} onDeleted={(userId, wasCreator) => {
+    setProducts(products.filter((product) => product.creatorId !== userId));
+    if (wasCreator) setCreatorCount(Math.max(0, creatorCount - 1));
+  }} />;
   else
     content = (
       <ProfilePage
@@ -2793,7 +2879,7 @@ function CurationQueue({
     ["Menunggu Kurasi", "Sedang Diperiksa", "Memerlukan Revisi"].includes(p.status),
   );
   const visible = (status === "Aktif" ? active : products).filter((p) =>
-    p.title.toLowerCase().includes(query.toLowerCase()),
+    `${p.title} ${p.creatorName ?? ""}`.toLowerCase().includes(query.toLowerCase()),
   );
   return (
     <>
@@ -2841,7 +2927,7 @@ function CurationQueue({
               <span>
                 <small>Produk</small>
                 <b>{product.title}</b>
-                <em>Nadia Rahmawati</em>
+                <em>{product.creatorName ?? "Kreator"}</em>
               </span>
             </span>
             <span>
@@ -2958,7 +3044,7 @@ function CurationDetail({
             <span>{product.type}</span>
           </div>
           <h2>{product.title}</h2>
-          <p>Nadia Rahmawati • Diajukan {product.submitted}</p>
+          <p>{product.creatorName ?? "Kreator"} • Diajukan {product.submitted}</p>
         </div>
         <StatusPill status="Sedang Diperiksa" />
       </div>
@@ -3185,7 +3271,7 @@ function CatalogManagement({
               </span>
             </span>
             <span>
-              <small>Kreator</small>Nadia Rahmawati
+              <small>Kreator</small>{p.creatorName ?? "Kreator"}
             </span>
             <span>
               <small>Format</small>
@@ -3212,6 +3298,13 @@ function CatalogManagement({
 }
 
 function CreatorData({ products, history }: { products: Product[]; history: HistoryEntry[] }) {
+  const creators = Object.values(products.reduce<Record<string, { name: string; items: Product[] }>>((groups, product) => {
+    const name = product.creatorName ?? "Kreator";
+    const key = String(product.creatorId ?? name);
+    if (!groups[key]) groups[key] = { name, items: [] };
+    groups[key].items.push(product);
+    return groups;
+  }, {}));
   return (
     <>
       <WorkspaceHeading
@@ -3219,38 +3312,23 @@ function CreatorData({ products, history }: { products: Product[]; history: Hist
         title="Data Kreator"
         text="Tinjau informasi dasar, pengajuan, dan rekam kurasi kreator."
       />
-      <div className="creator-admin-card">
-        <div className="creator-admin-profile">
-          <span className="avatar">NR</span>
-          <div>
-            <h2>Nadia Rahmawati, S.Pd.</h2>
-            <p>nadia.creator@contoh.id • Terdaftar 14 Januari 2025</p>
+      <div className="creator-admin-list">
+        {creators.map(({ name, items }) => (
+          <div className="creator-admin-card" key={items[0].creatorId ?? name}>
+            <div className="creator-admin-profile">
+              <span className="avatar">{initials(name)}</span>
+              <div><h2>{name}</h2><p>{items.length} produk di EduKit Banua</p></div>
+              <StatusPill status="Aktif" />
+            </div>
+            <div className="creator-stats">
+              <div><b>{items.length}</b><span>Produk diajukan</span></div>
+              <div><b>{items.filter((item) => item.status === "Disetujui").length}</b><span>Disetujui</span></div>
+              <div><b>{items.filter((item) => item.status === "Memerlukan Revisi").length}</b><span>Perlu revisi</span></div>
+              <div><b>{history.filter((event) => items.some((item) => item.id === event.productId)).length}</b><span>Riwayat kurasi</span></div>
+            </div>
           </div>
-          <StatusPill status="Aktif" />
-        </div>
-        <div className="creator-stats">
-          <div>
-            <b>{products.length}</b>
-            <span>Produk diajukan</span>
-          </div>
-          <div>
-            <b>{products.filter((p) => p.status === "Disetujui").length}</b>
-            <span>Disetujui</span>
-          </div>
-          <div>
-            <b>{products.filter((p) => p.status === "Memerlukan Revisi").length}</b>
-            <span>Perlu revisi</span>
-          </div>
-          <div>
-            <b>{history.length}</b>
-            <span>Riwayat kurasi</span>
-          </div>
-        </div>
-        <label>
-          Catatan administratif
-          <textarea placeholder="Tambahkan catatan internal tanpa mengekspos data pribadi..." />
-        </label>
-        <button className="button secondary">Simpan Catatan</button>
+        ))}
+        {!creators.length && <p>Belum ada produk kreator yang tercatat.</p>}
       </div>
     </>
   );
@@ -3304,9 +3382,11 @@ function AdminHistory({ history }: { history: HistoryEntry[] }) {
   );
 }
 
-function UserManagement({ notify }: { notify: (m: string) => void }) {
-  const [users, setUsers] = useState<Array<{ id: number; name: string; email: string; role: "user" | "creator" | "admin"; date: string; status: string }>>([]);
+function UserManagement({ notify, onDeleted }: { notify: (m: string) => void; onDeleted: (userId: number, wasCreator: boolean) => void }) {
+  type ManagedUser = { id: number; name: string; email: string; role: "user" | "creator" | "admin"; date: string; status: string; productCount: number };
+  const [users, setUsers] = useState<ManagedUser[]>([]);
   const [pending, setPending] = useState<number | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<number | null>(null);
   useEffect(() => {
     api<{ users: typeof users }>("/admin/users")
       .then((response) => setUsers(response.users))
@@ -3350,7 +3430,7 @@ function UserManagement({ notify }: { notify: (m: string) => void }) {
               <small>Status</small>
               <StatusPill status={user.status} />
             </span>
-            <span>
+            <span className="user-actions">
               <button
                 className="button secondary compact"
                 disabled={user.role === "admin"}
@@ -3358,6 +3438,7 @@ function UserManagement({ notify }: { notify: (m: string) => void }) {
               >
                 Ubah Peran
               </button>
+              {user.role !== "admin" && <button className="button secondary compact delete-account" onClick={() => setPendingDelete(user.id)} aria-label={`Hapus akun ${user.name}`}><Icon name="trash" size={15} /> Hapus</button>}
             </span>
           </div>
         ))}
@@ -3383,6 +3464,28 @@ function UserManagement({ notify }: { notify: (m: string) => void }) {
           }}
         />
       )}
+      {pendingDelete !== null && (() => {
+        const target = users.find((user) => user.id === pendingDelete);
+        return target ? <ConfirmModal
+          icon="trash"
+          title={`Hapus akun ${target.name}?`}
+          text={target.productCount > 0 ? `Akun ini dan ${target.productCount} produk miliknya akan dihapus permanen dari katalog, termasuk riwayat kurasinya.` : "Akun ini akan dihapus permanen. Koleksi dan riwayat yang tersimpan di akun akan hilang."}
+          confirmLabel="Ya, Hapus Akun"
+          danger
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={async () => {
+            try {
+              await api(`/admin/users/${target.id}`, { method: "DELETE" });
+              setUsers((current) => current.filter((user) => user.id !== target.id));
+              onDeleted(target.id, target.role === "creator");
+              notify(`Akun ${target.name} berhasil dihapus.`);
+            } catch (error) {
+              notify(error instanceof Error ? error.message : "Akun gagal dihapus.");
+            }
+            setPendingDelete(null);
+          }}
+        /> : null;
+      })()}
     </>
   );
 }
@@ -5565,10 +5668,9 @@ function PriceInfo({ form, setForm }: { form: FormData; setForm: (form: FormData
       <div className="premium-note">
         <Icon name="star" size={18} fill />
         <div>
-          <b>Koleksi Premium ditentukan platform</b>
+          <b>Modul berbayar termasuk akses Premium</b>
           <p>
-            Kreator tidak dapat menetapkan keanggotaan Premium. Produk yang lolos kurasi dapat
-            dipertimbangkan oleh platform sesuai kebijakan koleksi.
+            Setelah disetujui dan diterbitkan, modul dapat diunduh pengguna Premium sesuai kuota paketnya. Kreator tetap menetapkan harga satuan untuk pembelian biasa.
           </p>
         </div>
       </div>

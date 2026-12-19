@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
@@ -15,13 +16,14 @@ class AdminController extends Controller
     {
         abort_unless($request->user()->role === 'admin', 403);
 
-        return response()->json(['users' => User::query()->orderBy('name')->get()->map(fn (User $user): array => [
+        return response()->json(['users' => User::query()->withCount('products')->orderBy('name')->get()->map(fn (User $user): array => [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role,
             'date' => $user->created_at->locale('id')->translatedFormat('j M Y'),
             'status' => 'Aktif',
+            'productCount' => $user->products_count,
         ])->all()]);
     }
 
@@ -34,6 +36,19 @@ class AdminController extends Controller
         $user->save();
 
         return response()->json(['id' => $user->id, 'role' => $user->role]);
+    }
+
+    public function destroyUser(Request $request, User $user): JsonResponse
+    {
+        abort_unless($request->user()->role === 'admin', 403);
+        abort_if($user->is_admin || $user->role === 'admin' || $request->user()->is($user), 403);
+
+        $productCount = Product::query()->where('creator_id', $user->id)->count();
+        $userId = $user->id;
+        $user->delete();
+        Storage::deleteDirectory('products/'.$userId);
+
+        return response()->json(['deletedId' => $userId, 'deletedProducts' => $productCount]);
     }
 
     public function review(Request $request, Product $product): JsonResponse

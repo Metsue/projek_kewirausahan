@@ -61,6 +61,7 @@ class MarketplaceController extends Controller
                 : [],
             'creatorCount' => $user?->role === 'admin' ? User::query()->where('role', 'creator')->count() : 0,
             'state' => $user?->state ?? [],
+            'premiumDemoAvailable' => app()->environment('local'),
         ]);
     }
 }

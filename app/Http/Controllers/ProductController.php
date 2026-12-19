@@ -105,11 +105,16 @@ class ProductController extends Controller
     public function download(Request $request, Product $product): StreamedResponse
     {
         $state = $request->user()->state ?? [];
+        $subscription = $request->user()->activePremiumSubscription();
+        $hasPremiumAccess = app()->environment('local')
+            && ($product->data['type'] ?? null) === 'Modul'
+            && in_array($product->id, $subscription['claimedProductIds'] ?? [], true);
         $canDownload = $request->user()->role === 'admin'
             || $product->creator_id === $request->user()->id
             || ($product->published && $product->status === 'Disetujui' && (
                 (($product->data['access'] ?? null) === 'Gratis' && in_array($product->id, $state['library'] ?? [], true))
                 || (app()->environment('local') && in_array($product->id, $state['demoPurchases'] ?? [], true))
+                || $hasPremiumAccess
             ));
         abort_unless($canDownload, 403);
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\PremiumController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\SandboxPaymentController;
 use App\Http\Controllers\UserStateController;
@@ -26,6 +27,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/admin/products/{product}/publication', [AdminController::class, 'publication'])->name('admin.products.publication');
     Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users.index');
     Route::put('/admin/users/{user}/role', [AdminController::class, 'changeRole'])->name('admin.users.role');
+    Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+    Route::post('/premium/activate', [PremiumController::class, 'activate'])->name('premium.activate');
+    Route::post('/products/{product}/premium-access', [PremiumController::class, 'access'])->name('products.premium-access');
     Route::get('/products/{product}/download', [ProductController::class, 'download'])->name('products.download');
     Route::post('/products/{product}/demo-purchase', [ProductController::class, 'demoPurchase'])->name('products.demo-purchase');
     Route::post('/products/{product}/sandbox-payment', [SandboxPaymentController::class, 'store'])->name('sandbox-payment.store');

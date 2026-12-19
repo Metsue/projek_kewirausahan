@@ -45,6 +45,9 @@ class OriginalMaterialSeeder extends Seeder
             $details['mainFile'] = $material['filename'];
             $details['mainSize'] = number_format(filesize($source) / 1024, 1, ',', '').' KB';
             $details['format'] = $material['format'];
+            if (str_starts_with($material['title'], 'Modul ')) {
+                $details['type'] = 'Modul';
+            }
             $details['editable'] = false;
             $details['pages'] = $material['pages'];
             $details['previewPageCount'] = $material['previewPages'];

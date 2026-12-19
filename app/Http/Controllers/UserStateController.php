@@ -32,7 +32,6 @@ class UserStateController extends Controller
             'reviews.*.rating' => ['required', 'integer', 'between:1,5'],
             'reviews.*.text' => ['required', 'string', 'max:2000'],
             'reviews.*.date' => ['required', 'string', 'max:50'],
-            'premium' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
